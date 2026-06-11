@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Apaar's Card Optimizer</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f2f5;--surface:#fff;--surface2:#f8f9fb;--border:#e5e7eb;
+  --text:#111827;--text2:#6b7280;--text3:#9ca3af;
+  --accent:#2563eb;--accent-light:#dbeafe;--accent-dark:#1d4ed8;
+  --success:#16a34a;--success-bg:#f0fdf4;--warn:#d97706;--warn-bg:#fffbeb;
+  --danger:#dc2626;--new:#7c3aed;--new-bg:#f5f3ff;--gold:#b45309;--gold-bg:#fef3c7;
+  --shadow:0 1px 3px rgba(0,0,0,.1);--shadow-md:0 4px 12px rgba(0,0,0,.08);--shadow-lg:0 12px 28px rgba(0,0,0,.12);
+  --radius:10px;--r:6px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+.hdr{background:linear-gradient(135deg,#0f172a 0%,#1a3a5c 100%);color:#fff;padding:14px 20px;padding-top:calc(14px + env(safe-area-inset-top))}
+.hdr-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hdr-title{font-size:1.15rem;font-weight:700;letter-spacing:-.02em}
+.hdr-title span{color:#60a5fa}
+.hdr-sub{font-size:.72rem;color:#94a3b8;margin-top:2px}
+.ccy-toggle{display:flex;gap:3px;background:rgba(255,255,255,.1);border-radius:7px;padding:3px}
+.ccy-btn{border:none;background:transparent;color:rgba(255,255,255,.65);padding:5px 14px;border-radius:5px;cursor:pointer;font-size:.8rem;font-weight:500;transition:all .15s;white-space:nowrap}
+.ccy-btn.active{background:#fff;color:#0f172a}
+.tabs{background:#fff;border-bottom:1px solid var(--border);display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab-btn{flex-shrink:0;padding:11px 18px;border:none;background:none;color:var(--text2);font-size:.82rem;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;position:relative}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-btn .badge{position:absolute;top:6px;right:8px;background:var(--new);color:#fff;font-size:.6rem;font-weight:700;padding:1px 5px;border-radius:10px;min-width:16px;text-align:center}
+.main{max-width:980px;margin:0 auto;padding:16px}
+.tab-section{display:none}.tab-section.active{display:block}
+.panel{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.panel-title{font-size:.78rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:14px}
+.inp{border:1.5px solid var(--border);border-radius:var(--r);padding:9px 11px;font-size:.9rem;color:var(--text);background:var(--surface);width:100%;outline:none;transition:border-color .15s}
+.inp:focus{border-color:var(--accent)}
+select.inp{cursor:pointer}
+.inp-wrap{position:relative}
+.inp-pre{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text2);pointer-events:none;font-size:.9rem}
+.inp.pre{padding-left:28px}
+.lbl{display:block;font-size:.75rem;font-weight:500;color:var(--text2);margin-bottom:4px}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}
+.fg{display:flex;flex-direction:column;flex:1;min-width:110px}
+.check-row{display:flex;align-items:center;gap:7px;font-size:.82rem;color:var(--text2);cursor:pointer}
+.check-row input{width:15px;height:15px;cursor:pointer;accent-color:var(--accent)}
+.btn{border:none;border-radius:var(--r);padding:9px 18px;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-dark)}
+.btn-sm{padding:6px 12px;font-size:.78rem}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--text2)}.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:transparent;border:1.5px solid var(--border);color:var(--text3)}.btn-danger:hover{border-color:var(--danger);color:var(--danger)}
+.btn-new{background:var(--new);color:#fff}.btn-new:hover{background:#6d28d9}
+.res-list{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.res-empty{text-align:center;color:var(--text3);padding:28px;font-size:.85rem}
+.res-item{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r)}
+.res-item.r1{border-color:#fbbf24;background:var(--gold-bg)}.res-item.r2{border-color:#9ca3af;background:#f9fafb}.res-item.r3{border-color:var(--warn);background:var(--warn-bg)}.res-item.zero{opacity:.5}
+.rnk{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0;margin-top:1px}
+.r1 .rnk{background:#fbbf24;color:#78350f}.r2 .rnk{background:#9ca3af;color:#fff}.r3 .rnk{background:var(--warn);color:#fff}.rx .rnk{background:var(--border);color:var(--text2)}
+.dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.res-main{flex:1;min-width:0}
+.res-name{font-size:.92rem;font-weight:600}.res-bank{font-size:.72rem;color:var(--text2);margin-top:1px}.res-note{font-size:.7rem;color:var(--accent);margin-top:3px}
+.res-offer-tag{display:inline-block;background:var(--new-bg);color:var(--new);font-size:.68rem;font-weight:600;padding:2px 7px;border-radius:4px;margin-top:4px;border:1px solid #ddd6fe}
+.res-right{text-align:right;flex-shrink:0}
+.res-back{font-size:1.15rem;font-weight:700;color:var(--success)}.res-pct{font-size:.72rem;color:var(--text2)}.res-forex{font-size:.68rem;color:var(--danger);margin-top:1px}.res-net{font-size:.78rem;font-weight:700;color:var(--gold)}
+.offers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.offer-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;border:1.5px solid var(--border);transition:box-shadow .15s}
+.offer-card:hover{box-shadow:var(--shadow-md)}.offer-card.new-offer{border-color:var(--new)}
+.offer-hdr{padding:11px 14px;color:#fff;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.badge-new{background:rgba(255,255,255,.25);font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:4px;white-space:nowrap;flex-shrink:0;margin-top:1px}
+.offer-body{padding:12px 14px}
+.offer-title{font-size:.88rem;font-weight:700;margin-bottom:5px}.offer-desc{font-size:.75rem;color:var(--text2);line-height:1.45;margin-bottom:8px}
+.offer-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:.68rem;font-weight:600}
+.tag-val{background:var(--success-bg);color:var(--success)}.tag-exp{background:var(--warn-bg);color:var(--warn)}.tag-exp.urgent{background:#fee2e2;color:var(--danger)}.tag-cat{background:var(--accent-light);color:var(--accent)}
+.offer-actions{display:flex;gap:6px}
+.airline-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:16px}
+.airline-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;border:1.5px solid var(--border)}
+.airline-name{font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:2px}.airline-prog{font-size:.72rem;color:var(--text2);margin-bottom:10px}
+.route-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border)}.route-row:last-child{border-bottom:none}
+.route-label{font-size:.78rem;color:var(--text2)}.route-miles{font-size:.88rem;font-weight:700}
+.route-progress{margin-top:4px;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.route-bar{height:100%;border-radius:2px;transition:width .5s}
+.route-gap{font-size:.68rem;color:var(--text3);text-align:right;margin-top:2px}
+.balances-section{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
+.balance-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.balance-item{display:flex;flex-direction:column;gap:4px}
+.transfer-row{background:var(--surface2);border-radius:var(--r);padding:7px 10px;margin-bottom:4px}
+.transfer-card-name{font-size:.75rem;font-weight:600}.transfer-detail{font-size:.7rem;color:var(--text2);margin-top:1px}.transfer-target{font-size:.68rem;color:var(--accent);margin-top:2px}
+.shop-grid{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.shop-item{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;gap:12px}
+.shop-rank{width:26px;height:26px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0;color:var(--text2)}
+.shop-rank.top{background:#fbbf24;color:#78350f}
+.shop-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.shop-main{flex:1;min-width:0}
+.shop-portal{font-size:.9rem;font-weight:700}.shop-card-name{font-size:.72rem;color:var(--text2);margin-top:1px}.shop-note{font-size:.7rem;color:var(--accent);margin-top:3px}
+.shop-val{text-align:right;flex-shrink:0}
+.shop-pct{font-size:1rem;font-weight:700;color:var(--success)}.shop-fixed{font-size:.8rem;font-weight:700;color:var(--new)}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card-tile{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-tile-hdr{padding:13px 15px 11px;color:#fff}.ct{float:right;background:rgba(255,255,255,.2);font-size:.62rem;font-weight:600;padding:2px 6px;border-radius:3px;text-transform:uppercase;margin-top:2px}
+.cn{font-size:.95rem;font-weight:700}.cb{font-size:.72rem;opacity:.8;margin-top:1px}
+.card-tile-body{padding:11px 14px}
+.rates-mini{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px}
+.rate-chip{background:var(--surface2);border-radius:4px;padding:5px 8px}
+.rc-l{font-size:.62rem;color:var(--text3);margin-bottom:1px}.rc-v{font-size:.82rem;font-weight:700}.rc-v.hi{color:var(--success)}.rc-v.lo{color:var(--text3)}
+.card-note-txt{font-size:.7rem;color:var(--text2);line-height:1.4;padding:7px 8px;background:var(--surface2);border-radius:4px;margin-bottom:9px}
+.card-actions{display:flex;gap:6px}.lu{font-size:.63rem;color:var(--text3);text-align:right;margin-top:7px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:12px}
+.modal{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-lg);width:100%;max-width:580px;max-height:92vh;overflow-y:auto}
+.modal-hdr{padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1}
+.modal-hdr h3{font-size:1rem;font-weight:700}
+.modal-x{border:none;background:none;font-size:1.25rem;color:var(--text2);cursor:pointer;padding:2px 7px;border-radius:4px;line-height:1}.modal-x:hover{background:var(--border)}
+.modal-body{padding:18px 22px}.modal-sec{margin-bottom:18px}
+.modal-sec-title{font-size:.75rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:0;background:var(--surface)}
+.rate-rows{display:flex;flex-direction:column;gap:5px;max-height:340px;overflow-y:auto}
+.rate-row{display:flex;align-items:center;gap:8px;padding:7px 9px;background:var(--surface2);border-radius:var(--r)}
+.rr-icon{font-size:.85rem;width:18px;text-align:center;flex-shrink:0}.rr-label{flex:1;font-size:.8rem}
+.rr-inp{width:76px;border:1.5px solid var(--border);border-radius:4px;padding:4px 7px;font-size:.82rem;text-align:right;outline:none}.rr-inp:focus{border-color:var(--accent)}
+.rr-pct{font-size:.75rem;color:var(--text2);width:10px}
+.rr-note{flex:1.2;border:1px solid var(--border);border-radius:4px;padding:3px 7px;font-size:.72rem;outline:none}
+.help-txt{font-size:.72rem;color:var(--text2);line-height:1.45;margin-bottom:10px;background:var(--surface2);padding:8px;border-radius:var(--r)}
+.notif-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:20px}
+.notif-box{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-lg);width:100%;max-width:440px;max-height:80vh;overflow-y:auto;margin-top:20px}
+.notif-hdr{background:var(--new);color:#fff;padding:14px 18px;border-radius:var(--radius) var(--radius) 0 0;display:flex;align-items:center;gap:10px}
+.notif-hdr h3{flex:1;font-size:.95rem;font-weight:700}
+.notif-body{padding:14px 18px}
+.notif-item{padding:10px;background:var(--new-bg);border-radius:var(--r);margin-bottom:8px;border:1px solid #ddd6fe}
+.notif-item-title{font-size:.85rem;font-weight:600;color:var(--new);margin-bottom:2px}.notif-item-card{font-size:.72rem;color:var(--text2)}.notif-item-desc{font-size:.75rem;color:var(--text);margin-top:4px;line-height:1.4}
+.notif-footer{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-hdr h2{font-size:.9rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em}
+.filter-row{display:flex;gap:3px;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:3px}
+.filter-btn{border:none;background:transparent;padding:4px 12px;border-radius:5px;font-size:.78rem;font-weight:500;color:var(--text2);cursor:pointer;transition:all .15s}.filter-btn.active{background:var(--accent);color:#fff}
+.hidden{display:none!important}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:9px 18px;border-radius:8px;font-size:.82rem;z-index:300;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}.toast.show{opacity:1}
+.info-box{background:var(--accent-light);border-radius:var(--r);padding:10px 12px;font-size:.75rem;color:#1e40af;line-height:1.5;margin-bottom:14px}
+a.lnk{color:var(--accent);text-decoration:none;font-size:.75rem}
+@media(max-width:520px){.form-row{flex-direction:column}.btn{width:100%}}
+.settings-btn{background:none;border:none;color:var(--text2);font-size:1rem;cursor:pointer;padding:5px 8px;border-radius:6px;transition:all .15s;line-height:1}
+.settings-btn:hover{background:var(--bg2);color:var(--accent)}
+.refresh-bar{display:flex;align-items:center;gap:8px;padding:6px 16px;background:var(--bg2);border-bottom:1px solid var(--border);font-size:.76rem;color:var(--text2);border-left:3px solid transparent}
+.refresh-bar.ok{border-left-color:#22c55e}.refresh-bar.warn{border-left-color:#f59e0b}.refresh-bar.err{border-left-color:#ef4444}.refresh-bar.loading{border-left-color:var(--accent)}
+.rfsh-mini{background:none;border:1px solid var(--border);color:var(--accent);font-size:.7rem;padding:2px 8px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.rfsh-mini:hover{background:var(--accent);color:#fff}
+.rfsh-mini:disabled{opacity:.5;cursor:default}
+.set-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:400;display:flex;align-items:center;justify-content:center}
+.set-overlay.hidden{display:none}
+.set-modal{background:var(--bg);border-radius:14px;padding:24px;width:min(500px,93vw);max-height:85vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.4)}
+.set-title{font-size:1.05rem;font-weight:700;margin-bottom:4px;color:var(--text1)}
+.set-sub{font-size:.76rem;color:var(--text3);margin-bottom:18px}
+.set-sec{margin-bottom:18px}
+.set-sec-title{font-size:.72rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+.key-wrap{display:flex;gap:6px;margin-bottom:4px}
+.key-wrap input{flex:1}
+.key-toggle{background:none;border:1px solid var(--border);color:var(--text2);border-radius:6px;padding:0 8px;cursor:pointer;font-size:.8rem}
+.set-note{font-size:.71rem;color:var(--text3);line-height:1.5}
+.set-note a{color:var(--accent)}
+.set-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.rfsh-log{margin-top:12px;padding:10px;background:var(--bg2);border-radius:8px;font-size:.73rem;color:var(--text2);max-height:140px;overflow-y:auto;white-space:pre-wrap;display:none;line-height:1.5}
+/* ── Enhanced result items ── */
+.res-item{cursor:pointer;transition:transform .12s,box-shadow .12s}
+.res-item:hover{transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.res-bar-wrap{margin-top:6px;height:4px;background:rgba(0,0,0,.06);border-radius:3px;overflow:hidden}
+.res-bar{height:100%;border-radius:3px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.r1 .res-bar{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.r2 .res-bar{background:linear-gradient(90deg,#9ca3af,#cbd5e1)}
+.r3 .res-bar{background:linear-gradient(90deg,var(--warn),#fbbf24)}
+.rx .res-bar{background:var(--accent)}
+.res-item.cross-border{border-style:dashed;opacity:.95}
+.badge-cross{display:inline-flex;align-items:center;gap:3px;background:#fef3c7;color:#92400e;font-size:.62rem;font-weight:700;padding:2px 6px;border-radius:4px;margin-right:3px;vertical-align:middle}
+@keyframes fadeSlideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.res-list .res-item{animation:fadeSlideIn .22s ease both}
+.res-list .res-item:nth-child(1){animation-delay:.03s}
+.res-list .res-item:nth-child(2){animation-delay:.08s}
+.res-list .res-item:nth-child(3){animation-delay:.13s}
+.res-list .res-item:nth-child(4){animation-delay:.17s}
+.res-list .res-item:nth-child(n+5){animation-delay:.21s}
+.r1.res-item{background:linear-gradient(135deg,#fffbeb 0%,#fef9ee 100%)}
+
+</style>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Card Optimizer">
+<link rel="apple-touch-icon" href="./icon-180.png">
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-row">
+    <div><div class="hdr-title">Apaar's <span>Card Optimizer</span></div><div class="hdr-sub">9 cards &middot; Live offers &middot; Miles goal tracker &middot; India &amp; UAE</div></div>
+    <div class="ccy-toggle"><button class="ccy-btn active" onclick="setCcy('IN')">&#127470;&#127475; India &#8377;</button><button class="ccy-btn" onclick="setCcy('AE')">&#127462;&#127466; UAE AED</button></div>
+    <button class="settings-btn" onclick="openSettings()" title="Live Refresh Settings">&#9881;&#65039;</button>
+  </div>
+</div>
+<div class="tabs">
+  <button class="tab-btn active" onclick="setTab('calc')" id="tab-btn-calc">&#127942; Best Card</button>
+  <button class="tab-btn" onclick="setTab('offers')" id="tab-btn-offers">&#127873; Live Offers<span class="badge hidden" id="offers-badge">0</span></button>
+  <button class="tab-btn" onclick="setTab('miles')" id="tab-btn-miles">&#9992; Miles Goal</button>
+  <button class="tab-btn" onclick="setTab('shop')" id="tab-btn-shop">&#127978; Best Shop</button>
+  <button class="tab-btn" onclick="setTab('cards')" id="tab-btn-cards">&#128179; My Cards</button>
+</div>
+<div id="refresh-bar" class="refresh-bar hidden"><span id="rfsh-icon">&#128260;</span><span id="rfsh-status" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button class="rfsh-mini" onclick="liveRefresh(true)" id="rfsh-now-btn">&#8635; Refresh now</button></div>
+<!-- TAB 1 -->
+<div class="tab-section active main" id="tab-calc">
+  <div class="panel">
+    <div class="panel-title">What are you spending on?</div>
+    <div class="form-row">
+      <div class="fg" style="max-width:160px"><label class="lbl" id="amt-lbl">Amount (&#8377;)</label><div class="inp-wrap"><span class="inp-pre" id="ccy-sym">&#8377;</span><input class="inp pre" type="number" id="c-amt" placeholder="5000" min="0" step="any"></div></div>
+      <div class="fg"><label class="lbl">Category</label><select class="inp" id="c-cat"></select></div>
+      <div class="fg"><label class="lbl">Merchant / Portal (optional)</label><input class="inp" type="text" id="c-merchant" list="merchant-list" placeholder="e.g. SmartBuy, Swiggy, Yatra&hellip;"><datalist id="merchant-list"></datalist></div>
+    </div>
+    <div class="form-row" style="margin-top:6px">
+      <label class="check-row"><input type="checkbox" id="c-intl"><span>International / foreign currency transaction &rarr; forex markup deducted from effective return</span></label>
+    </div>
+    <div class="mode-section">
+      <div style="font-size:.75rem;font-weight:700;color:var(--text2);margin-bottom:7px;text-transform:uppercase;letter-spacing:.04em">Valuation Mode</div>
+      <div class="seg-ctrl">
+        <button class="seg-btn" id="vmode-cash" onclick="setValMode('cash',this)">💰 Cash / Statement Credit</button>
+        <button class="seg-btn active" id="vmode-miles" onclick="setValMode('miles',this)">✈️ Airline Miles (Biz Class)</button>
+      </div>
+      <div id="airline-filter-row" style="margin-top:8px">
+        <label class="lbl">Target Airline (affects which transfer partner is ranked highest)</label>
+        <select class="inp" id="airline-target" style="font-size:.82rem" onchange="document.getElementById('c-results').innerHTML='<div class=\'res-empty\'>Click Find Best Card to recalculate.</div>'">
+          <option value="best">Best Available (max value across all transfer partners)</option>
+          <option value="EK">🇦🇪 Emirates (Skywards)</option>
+          <option value="SQ">🇸🇬 Singapore Airlines (KrisFlyer)</option>
+          <option value="QR">🇶🇦 Qatar Airways QSuites (Avios)</option>
+          <option value="ANA">🇯🇵 ANA (ANA Mileage Club)</option>
+          <option value="JAL">🇯🇵 Japan Airlines (JAL Miles / Avios)</option>
+          <option value="VS">🇬🇧 Virgin Atlantic (for ANA biz)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="runCalc()" style="margin-top:10px">Find Best Card &rarr;</button>
+    <div class="res-list" id="c-results"><div class="res-empty">Enter an amount and category above to see which card gives you the most back.</div></div>
+  </div>
+</div>
+<!-- TAB 2 -->
+<div class="tab-section main" id="tab-offers">
+  <div class="info-box">&#128161; Offers are pre-loaded based on Jun 2026 research. Add new offers as you spot them &mdash; the tool flags them as new on your next visit.</div>
+  <div class="sec-hdr"><h2>Active Offers</h2><button class="btn btn-new btn-sm" onclick="openAddOffer()">+ Add Offer</button></div>
+  <div class="offers-grid" id="offers-grid"></div>
+</div>
+<!-- TAB 3 -->
+<div class="tab-section main" id="tab-miles">
+  <div class="info-box">&#127919; Target: Business class. Enter your points/miles balances, then see which card to use and the fastest transfer path.</div>
+  <div class="balances-section">
+    <div class="panel-title" style="margin-bottom:10px">My Current Points &amp; Miles Balances</div>
+    <div class="help-txt">Enter your actual balance in each program. Used to show progress toward each target airline.</div>
+    <div class="balance-grid" id="balances-grid"></div>
+    <button class="btn btn-primary btn-sm" onclick="saveBalances()" style="margin-top:12px">Save Balances</button>
+  </div>
+  <div class="panel" style="margin-bottom:14px">
+    <div class="panel-title">Route for Business Class</div>
+    <div class="form-row"><div class="fg" style="max-width:280px"><label class="lbl">Select Route</label>
+      <select class="inp" id="miles-route" onchange="renderMilesGoal()">
+        <option value="India to Europe">India &rarr; Europe</option>
+        <option value="India to USA">India &rarr; USA</option>
+        <option value="India to Middle East">India &rarr; Middle East</option>
+        <option value="India to SE Asia">India &rarr; SE Asia</option>
+        <option value="India to Japan NE Asia">India &rarr; Japan / NE Asia</option>
+      </select></div></div>
+  </div>
+  <div class="sec-hdr"><h2>Business Class on Your Target Airlines</h2></div>
+  <div class="airline-grid" id="airlines-grid"></div>
+  <div class="sec-hdr" style="margin-top:8px"><h2>Transfer Pathways from Your Cards</h2></div>
+  <div id="transfer-grid"></div>
+</div>
+<!-- TAB 4 -->
+<div class="tab-section main" id="tab-shop">
+  <div class="info-box">&#128717; Tell the tool what you want to buy. Get the best portal + card combo combining base rewards and active offers.</div>
+  <div class="panel">
+    <div class="panel-title">What do you want to buy?</div>
+    <div class="form-row">
+      <div class="fg"><label class="lbl">Category / Goal</label>
+        <select class="inp" id="sh-cat" onchange="runShop()">
+          <option value="">Select a category&hellip;</option>
+          <option value="travel-flights">&#9992; Flights</option>
+          <option value="travel-hotels">&#127944; Hotel Booking</option>
+          <option value="dining-delivery">&#128725; Food Delivery (Swiggy/Zomato)</option>
+          <option value="pharmacy">&#128138; Pharmacy / Health (PharmEasy)</option>
+          <option value="online-shopping">&#128187; Electronics / Online Shopping</option>
+          <option value="groceries">&#128722; Groceries (UAE)</option>
+          <option value="international">&#127758; International / Foreign Currency</option>
+        </select></div>
+      <div class="fg" style="max-width:180px"><label class="lbl" id="sh-amt-lbl">Budget (&#8377;, optional)</label><div class="inp-wrap"><span class="inp-pre" id="sh-sym">&#8377;</span><input class="inp pre" type="number" id="sh-amt" placeholder="10000" min="0" step="any" oninput="runShop()"></div></div>
+    </div>
+    <div class="shop-grid" id="shop-results"><div class="res-empty">Select a category above to see recommended portals and cards.</div></div>
+  </div>
+</div>
+<!-- TAB 5 -->
+<div class="tab-section main" id="tab-cards">
+  <div class="sec-hdr">
+    <h2>Your Cards</h2>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="setCardFilter('all',this)">All</button>
+        <button class="filter-btn" onclick="setCardFilter('IN',this)">&#127470;&#127475; India</button>
+        <button class="filter-btn" onclick="setCardFilter('AE',this)">&#127462;&#127466; UAE</button>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openAddCard()">+ Add Card</button>
+    </div>
+  </div>
+  <div class="cards-grid" id="cards-grid"></div>
+</div>
+<!-- NEW OFFER POPUP -->
+<div class="notif-overlay hidden" id="notif-overlay">
+  <div class="notif-box">
+    <div class="notif-hdr"><span style="font-size:1.2rem">&#127881;</span><h3 id="notif-title">New Offers Available</h3><button class="modal-x" style="color:#fff" onclick="dismissNotif()">&#10005;</button></div>
+    <div class="notif-body" id="notif-body"></div>
+    <div class="notif-footer"><button class="btn btn-ghost btn-sm" onclick="dismissNotif()">Dismiss</button><button class="btn btn-new btn-sm" onclick="goToOffers()">View All Offers &rarr;</button></div>
+  </div>
+</div>
+<!-- CARD MODAL -->
+<div class="bk-overlay hidden" id="bk-overlay" onclick="if(event.target===this)document.getElementById('bk-overlay').classList.add('hidden')"><div class="bk-modal" id="bk-modal"></div></div>
+  <div class="overlay hidden" id="card-modal-overlay" onclick="handleCardOverlay(event)">
+  <div class="modal">
+    <div class="modal-hdr"><h3 id="card-modal-title">Edit Card</h3><button class="modal-x" onclick="closeCardModal()">&#10005;</button></div>
+    <div class="modal-body">
+      <div class="modal-sec"><div class="modal-sec-title">Card Details</div>
+        <div class="form-row"><div class="fg"><label class="lbl">Card Name</label><input class="inp" type="text" id="m-name" placeholder="e.g. Diners Black"></div><div class="fg"><label class="lbl">Bank</label><input class="inp" type="text" id="m-bank" placeholder="e.g. HDFC Bank"></div></div>
+        <div class="form-row"><div class="fg"><label class="lbl">Country</label><select class="inp" id="m-country"><option value="IN">India</option><option value="AE">UAE</option></select></div><div class="fg"><label class="lbl">Type</label><select class="inp" id="m-type"><option value="credit">Credit</option><option value="debit">Debit</option><option value="charge">Charge</option></select></div><div class="fg" style="max-width:80px"><label class="lbl">Color</label><input class="inp" type="color" id="m-color" value="#1a1a2e" style="height:40px;padding:3px"></div></div>
+        <div class="form-row"><div class="fg"><label class="lbl">Forex fee on intl transactions (%)</label><input class="inp" type="number" id="m-forex" placeholder="2.0" min="0" max="10" step="0.01"></div><div class="fg"><label class="lbl">Reward notes</label><input class="inp" type="text" id="m-notes" placeholder="e.g. 5 pts per Rs.150"></div></div>
+      </div>
+      <div class="modal-sec"><div class="modal-sec-title">Effective Cashback % by Category</div>
+        <div class="help-txt">Enter the <strong>effective % value back</strong> after converting points to rupees/AED. Forex fee is deducted automatically for intl transactions.</div>
+        <div class="rate-rows" id="modal-rates"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeCardModal()">Cancel</button><button class="btn btn-primary btn-sm" onclick="saveCard()">Save</button></div>
+  </div>
+</div>
+<!-- OFFER MODAL -->
+<div class="overlay hidden" id="offer-modal-overlay" onclick="handleOfferOverlay(event)">
+  <div class="modal">
+    <div class="modal-hdr"><h3 id="offer-modal-title">Add Offer</h3><button class="modal-x" onclick="closeOfferModal()">&#10005;</button></div>
+    <div class="modal-body">
+      <div class="modal-sec"><div class="modal-sec-title">Offer Details</div>
+        <div class="form-row"><div class="fg"><label class="lbl">Card</label><select class="inp" id="om-card"></select></div><div class="fg"><label class="lbl">Category</label><select class="inp" id="om-cat"></select></div></div>
+        <div class="form-row"><div class="fg"><label class="lbl">Offer Title</label><input class="inp" type="text" id="om-title" placeholder="e.g. Rs.25,000 off Cathay Pacific Biz Class"></div></div>
+        <div class="form-row"><div class="fg"><label class="lbl">Description</label><textarea class="inp" id="om-desc" rows="2" placeholder="Offer conditions..." style="resize:vertical"></textarea></div></div>
+        <div class="form-row"><div class="fg"><label class="lbl">Bonus Type</label><select class="inp" id="om-btype"><option value="fixed-inr">Fixed Rs. off</option><option value="fixed-aed">Fixed AED off</option><option value="extra-pct">Extra % cashback</option><option value="extra-pts">Extra points (describe above)</option></select></div><div class="fg"><label class="lbl">Value</label><input class="inp" type="number" id="om-bval" placeholder="25000" min="0" step="any"></div><div class="fg"><label class="lbl">Expiry</label><input class="inp" type="date" id="om-expiry"></div></div>
+        <div class="form-row"><div class="fg"><label class="lbl">Source URL (optional)</label><input class="inp" type="url" id="om-link" placeholder="https://..."></div></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost btn-sm" onclick="closeOfferModal()">Cancel</button><button class="btn btn-primary btn-sm" onclick="saveOffer()">Save Offer</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div style="text-align:center;color:var(--text3);font-size:.7rem;padding:16px;margin-top:4px">Rates verified Jun 2026 &middot; <a class="lnk" href="https://cardexpert.in" target="_blank">cardexpert.in</a> &middot; <a class="lnk" href="https://technofino.in" target="_blank">technofino.in</a> &middot; <a class="lnk" href="https://livefromalounge.com" target="_blank">livefromalounge.com</a></div>
+
+<script>
+const CATEGORIES=[
+  {id:'dining-restaurant',label:'Dining - Restaurant',icon:'🍽️'},
+  {id:'dining-delivery',label:'Dining - Delivery (Swiggy/Zomato/Talabat)',icon:'🛵'},
+  {id:'groceries',label:'Groceries / Supermarket',icon:'🛒'},
+  {id:'travel-flights',label:'Travel - Flights',icon:'✈️'},
+  {id:'travel-hotels',label:'Travel - Hotels',icon:'🏨'},
+  {id:'fuel',label:'Fuel / Petrol',icon:'⛽'},
+  {id:'online-shopping',label:'Online Shopping / Electronics',icon:'💻'},
+  {id:'international',label:'International / Foreign Currency',icon:'🌍'},
+  {id:'entertainment',label:'Entertainment',icon:'🎬'},
+  {id:'utilities',label:'Utilities / Bills',icon:'💡'},
+  {id:'pharmacy',label:'Pharmacy / Health',icon:'💊'},
+  {id:'general',label:'General / Other',icon:'💳'},
+];
+const DEFAULT_CARDS=[
+  {id:'amex-platinum-india',name:'Platinum Charge',bank:'American Express',country:'IN',currency:'INR',color:'#111827',type:'charge',forexFee:3.5,intlCashRate:2.625,
+    cashbackRates:{'dining-restaurant':0.88,'dining-delivery':0.88,'groceries':0.88,'travel-flights':4.38,'travel-hotels':4.38,'fuel':1.75,'online-shopping':4.38,'international':2.625,'entertainment':0.88,'utilities':0,'pharmacy':0.88,'general':0.88},
+    notes:{'fuel':'5 MR pts per Rs.100 (flat, not 5X) · 5k pts/mo cap · 0% surcharge at HPCL','utilities':'No pts on insurance/utilities','online-shopping':'5X Rewards Multiplier portal · 25k pts/mo cap','travel-flights':'5X via MakeMyTrip on Rewards Multiplier · 25k pts/mo cap','travel-hotels':'5X via MakeMyTrip on Rewards Multiplier · 25k pts/mo cap','general':'1 MR pt/Rs.40 at Rs.0.35/pt','international':'3 MR pts/Rs.40 on intl · @Rs.0.35/pt · 2.625% gross before 3.5% forex'},
+    merchants:[
+      {name:'Amex Rewards Multiplier',cats:['online-shopping','travel-flights','travel-hotels'],rate:4.38,note:'5X pts · 25k pts/mo · MakeMyTrip, Apple, Flipkart, Myntra & 200+ brands'},
+      {name:'Air India (Xcelerator)',cats:['travel-flights'],rate:8.75,note:'10X Reward Xcelerator · book direct on airindia.com or app only'},
+      {name:'Darveys (Xcelerator)',cats:['online-shopping'],rate:17.5,note:'20X Reward Xcelerator · luxury fashion · unlimited pts'},
+      {name:'Tata CLiQ Luxury (Xcelerator)',cats:['online-shopping'],rate:8.75,note:'10X Reward Xcelerator · luxury brands'},
+      {name:'Tata CLiQ Fashion (Xcelerator)',cats:['online-shopping'],rate:8.75,note:'10X Reward Xcelerator · fashion'},
+      {name:'The Collective (Xcelerator)',cats:['online-shopping'],rate:8.75,note:'10X Reward Xcelerator · 80+ multi-brand (Fred Perry, Jack & Jones etc.)'},
+      {name:'Dyson (Xcelerator)',cats:['online-shopping'],rate:8.75,note:'10X Reward Xcelerator · electronics'},
+      {name:'Kama Ayurveda (Xcelerator)',cats:['pharmacy'],rate:8.75,note:'10X Reward Xcelerator · beauty & wellness'},
+    ],
+    rateNotes:'1 MR pt/Rs.40 domestic (0.88%) · 3 MR pts/Rs.40 international (2.625% gross) · 5X Rewards Multiplier portal (4.38% · 25k pts/mo cap) · 5 MR/Rs.100 fuel (1.75% · 5k pts/mo cap). No pts on utilities.',lastUpdated:'Jun 2026'},
+  {id:'hdfc-diners-black',name:'Diners Black',bank:'HDFC Bank',country:'IN',currency:'INR',color:'#0d1b2a',type:'credit',forexFee:2.0,
+    cashbackRates:{'dining-restaurant':3.33,'dining-delivery':8.33,'groceries':1.67,'travel-flights':16.67,'travel-hotels':33.33,'fuel':0,'online-shopping':1.67,'international':1.67,'entertainment':1.67,'utilities':1.67,'pharmacy':16.67,'general':1.67},
+    notes:{'travel-flights':'5X via SmartBuy · 1pt=Rs.1','travel-hotels':'10X via SmartBuy · 1pt=Rs.1','dining-delivery':'5X Swiggy & Zomato only','dining-restaurant':'2X weekend dining','pharmacy':'10X PharmEasy via SmartBuy','fuel':'No points on fuel'},
+    merchants:[{name:'HDFC SmartBuy (Flights)',cats:['travel-flights'],rate:16.67,note:'5X pts · 1pt=Rs.1'},{name:'HDFC SmartBuy (Hotels)',cats:['travel-hotels'],rate:33.33,note:'10X pts · 1pt=Rs.1'},{name:'Swiggy',cats:['dining-delivery'],rate:8.33,note:'5X pts'},{name:'Zomato',cats:['dining-delivery'],rate:8.33,note:'5X pts'},{name:'PharmEasy',cats:['pharmacy'],rate:16.67,note:'10X via SmartBuy'}],
+    rateNotes:'5 pts/Rs.150 base. 5X SmartBuy flights · 10X SmartBuy hotels (1pt=Rs.1 · 75k pts/mo SmartBuy cap). 5X Swiggy/Zomato, 2X weekend dining. 21 transfer partners. 2% forex.',lastUpdated:'Jun 2026'},
+  {id:'hsbc-premier-cc-india',name:'Premier CC',bank:'HSBC India',country:'IN',currency:'INR',color:'#b91c1c',type:'credit',forexFee:0.99,
+    cashbackRates:{'dining-restaurant':0.75,'dining-delivery':0.75,'groceries':0.75,'travel-flights':4.5,'travel-hotels':9.0,'fuel':0,'online-shopping':0.75,'international':0.75,'entertainment':0.75,'utilities':0.75,'pharmacy':0.75,'general':0.75},
+    notes:{'travel-flights':'6X HSBC Travel with Points (Hopper) · 18k pts/mo cap','travel-hotels':'12X HSBC Travel with Points (Hopper) · 18k pts/mo cap','fuel':'No pts since Apr 2025','online-shopping':'6X Apple · 1pt=Re.1 at Apple (=18%) · till Jun 2026','general':'3 pts/Rs.100 · @Rs.0.25/pt'},
+    merchants:[{name:'HSBC Hopper (Flights)',cats:['travel-flights'],rate:4.5,note:'6X pts · 18k pts/mo cap'},{name:'HSBC Hopper (Hotels)',cats:['travel-hotels'],rate:9.0,note:'12X pts · 18k pts/mo cap'},{name:'Apple Store',cats:['online-shopping'],rate:18.0,note:'6X pts · 1pt=Re.1 at Apple (18%) · till Jun 2026'},{name:'Vijay Sales',cats:['online-shopping'],fixedBonus:7500,fixedCcy:'INR',note:'Up to Rs.7.5k off · till Jun 2026'},{name:'Yatra',cats:['travel-flights'],fixedBonus:10000,fixedCcy:'INR',note:'Up to Rs.10k off · code YATRAHSBC · till Jun 2026'}],
+    rateNotes:'3 pts/Rs.100 · @Rs.0.25/pt. 6X flights · 12X hotels via HSBC Travel with Points (Hopper · 18k pts/mo cap). 6X Apple. 15 airline transfer partners. Only 0.99% forex.',lastUpdated:'Jun 2026'},
+  {id:'hsbc-premier-debit-india',name:'Premier Debit',bank:'HSBC India',country:'IN',currency:'INR',color:'#b91c1c',type:'debit',forexFee:1.5,
+    cashbackRates:{'dining-restaurant':0,'dining-delivery':0,'groceries':0,'travel-flights':0,'travel-hotels':0,'fuel':0,'online-shopping':0,'international':0,'entertainment':0,'utilities':0,'pharmacy':0,'general':0},
+    notes:{'general':'No standard rewards · Premier account perks'},merchants:[],
+    rateNotes:'No rewards program. Benefits are account-level (lounge, forex waiver, etc).',lastUpdated:'Jun 2026'},
+  {id:'axis-burgundy-debit',name:'Burgundy Debit',bank:'Axis Bank',country:'IN',currency:'INR',color:'#7c1d2e',type:'debit',forexFee:2.0,
+    cashbackRates:{'dining-restaurant':0.40,'dining-delivery':0.40,'groceries':0.40,'travel-flights':0.40,'travel-hotels':0.40,'fuel':0.40,'online-shopping':0.40,'international':0.60,'entertainment':0.40,'utilities':0.40,'pharmacy':0.40,'general':0.40},
+    notes:{'international':'6 EDGE pts/Rs.200 · @Rs.0.20/pt','general':'4 EDGE pts/Rs.200 · @Rs.0.20/pt'},merchants:[],
+    rateNotes:'4 EDGE pts/Rs.200 domestic, 6 pts/Rs.200 international. 1 EDGE pt = Rs.0.20.',lastUpdated:'Jun 2026'},
+  {id:'citi-cashback-uae',name:'Cashback CC',bank:'Citibank UAE',country:'AE',currency:'AED',color:'#003a70',type:'credit',forexFee:0,
+    cashbackRates:{'dining-restaurant':1.0,'dining-delivery':1.0,'groceries':2.0,'travel-flights':1.0,'travel-hotels':1.0,'fuel':1.0,'online-shopping':1.0,'international':3.0,'entertainment':1.0,'utilities':1.0,'pharmacy':1.0,'general':1.0},
+    notes:{'groceries':'2% on supermarket/grocery','international':'3% on all non-AED spends','general':'1% direct cashback'},merchants:[],
+    rateNotes:'Direct cashback: 3% international, 2% grocery, 1% all else. No forex fee on AED. No annual fee if spend >= AED 9k/yr.',lastUpdated:'Jun 2026'},
+  {id:'hsbc-premier-cc-uae',name:'Premier CC',bank:'HSBC UAE',country:'AE',currency:'AED',color:'#991b1b',type:'credit',forexFee:0,
+    cashbackRates:{'dining-restaurant':4.0,'dining-delivery':4.0,'groceries':4.0,'travel-flights':4.0,'travel-hotels':4.0,'fuel':4.0,'online-shopping':4.0,'international':4.0,'entertainment':4.0,'utilities':4.0,'pharmacy':4.0,'general':4.0},
+    notes:{'general':'1 pt/AED 1 · @AED 0.04/pt via Skywards transfer'},merchants:[],
+    rateNotes:'1 pt per AED 1. Effective 4% via Emirates Skywards (@AED 0.04/pt). Direct Skywards transfer.',lastUpdated:'Jun 2026'},
+  {id:'hsbc-premier-debit-uae',name:'Premier Debit',bank:'HSBC UAE',country:'AE',currency:'AED',color:'#991b1b',type:'debit',forexFee:0,
+    cashbackRates:{'dining-restaurant':0,'dining-delivery':0,'groceries':0,'travel-flights':0,'travel-hotels':0,'fuel':0,'online-shopping':0,'international':0,'entertainment':0,'utilities':0,'pharmacy':0,'general':0},
+    notes:{'general':'No standard rewards · Premier account perks'},merchants:[],
+    rateNotes:'No rewards. Account-level perks only.',lastUpdated:'Jun 2026'},
+  {id:'adcb-touchpoints-debit',name:'TouchPoints Debit',bank:'ADCB',country:'AE',currency:'AED',color:'#1e40af',type:'debit',forexFee:2.75,
+    cashbackRates:{'dining-restaurant':0,'dining-delivery':0,'groceries':0,'travel-flights':0,'travel-hotels':0,'fuel':0,'online-shopping':0,'international':0,'entertainment':0,'utilities':0,'pharmacy':0,'general':0},
+    notes:{'general':'ADCB debit: 0 TouchPoints on UAE domestic spends'},merchants:[],
+    rateNotes:'Debit cards earn 0 TouchPoints on UAE domestic purchases per ADCB policy.',lastUpdated:'Jun 2026'},
+];
+const DEFAULT_OFFERS=[
+  {id:'o1',cardId:'amex-platinum-india',title:'Rs.25,000 off Cathay Pacific Business Class',
+    description:'Amex Platinum Charge members get Rs.25,000 flat off on Cathay Pacific business class flights from India. Must be a Cathay Member. Valid on Cathay-operated flights.',
+    category:'travel-flights',bonusType:'fixed-inr',bonusValue:25000,expiry:'2026-07-14',
+    link:'https://flights.cathaypacific.com/en_IN/offers/amex.html',dateAdded:'2026-06-10',verified:true},
+  {id:'o2',cardId:'hsbc-premier-cc-india',title:'Up to Rs.10,000 off Flights & Hotels (Yatra)',
+    description:'Save up to Rs.10,000 on international flights and up to Rs.7,500 on domestic hotels via Yatra. Use promo code YATRAHSBC at checkout.',
+    category:'travel-flights',bonusType:'fixed-inr',bonusValue:10000,expiry:'2026-06-30',
+    link:'https://www.yatra.com/offer/details/hsbc-credit-card-sale',dateAdded:'2026-06-10',verified:true},
+  {id:'o3',cardId:'hsbc-premier-cc-india',title:'6X Reward Points on Apple Products',
+    description:'Earn 6X reward points on all purchases at Apple India. Unique: HSBC lets you redeem points at Re.1/pt at Apple (vs Rs.0.25 elsewhere) = 18% effective return! Valid till Jun 30, 2026.',
+    category:'online-shopping',bonusType:'extra-pts',bonusValue:6,expiry:'2026-06-30',
+    link:'https://www.hsbc.co.in/credit-cards/offers/',dateAdded:'2026-06-10',verified:true},
+  {id:'o4',cardId:'hsbc-premier-cc-india',title:'Up to Rs.7,500 off at Vijay Sales',
+    description:'Get instant discount on mobiles, appliances and electronics at Vijay Sales in-store and online.',
+    category:'online-shopping',bonusType:'fixed-inr',bonusValue:7500,expiry:'2026-06-30',
+    link:'https://www.hsbc.co.in/credit-cards/offers/',dateAdded:'2026-06-10',verified:true},
+  {id:'o5',cardId:'hsbc-premier-cc-india',title:'Rs.1,100 off on Rs.3,000+ Lifestyle Spend',
+    description:'Spend Rs.3,000 or more on lifestyle and wellness categories and get Rs.1,100 off. Valid through Dec 2026.',
+    category:'general',bonusType:'fixed-inr',bonusValue:1100,expiry:'2026-12-31',
+    link:'https://www.hsbc.co.in/credit-cards/offers/',dateAdded:'2026-06-10',verified:true},
+  {id:'o6',cardId:'hdfc-diners-black',title:'Welcome: Amazon Prime + Swiggy One + More',
+    description:'Spend Rs.1.5L in 90 days: get Amazon Prime, Club Marriott, Swiggy One (3mo), MakeMyTrip Black Gold, Times Prime. Monthly: 2 vouchers (Rs.500 each) from TataCLiQ/BookMyShow on Rs.80k spend.',
+    category:'general',bonusType:'extra-pts',bonusValue:0,expiry:'2026-12-31',
+    link:'https://www.hdfcbank.com/personal/pay/cards/credit-cards/diners-club-black',dateAdded:'2026-06-10',verified:true},
+];
+const TRANSFER_PARTNERS={
+  'amex-platinum-india':{pointName:'Amex MR Points',partners:[
+    {program:'KrisFlyer',airline:'Singapore Airlines',ratioFrom:2,ratioTo:1,targets:['SQ'],note:'2 MR pts = 1 KrisFlyer mile'},
+    {program:'Asia Miles',airline:'Cathay Pacific',ratioFrom:5,ratioTo:4,targets:['CX'],note:'5 MR pts = 4 Asia Miles (from Mar 2026)'},
+    {program:'British Airways Avios',airline:'BA / Qatar / JAL (oneworld)',ratioFrom:1,ratioTo:1,targets:['QR','JAL'],note:'1:1 · Qatar QSuites & JAL via Avios'},
+    {program:'InterMiles',airline:'IndiGo / partner airlines',ratioFrom:1,ratioTo:1,targets:[],note:'Limited value for target airlines'},
+  ]},
+  'hdfc-diners-black':{pointName:'HDFC Reward Points',partners:[
+    {program:'KrisFlyer',airline:'Singapore Airlines',ratioFrom:1,ratioTo:1,targets:['SQ'],note:'1:1 direct transfer'},
+    {program:'British Airways Avios',airline:'BA / Qatar / JAL (oneworld)',ratioFrom:1,ratioTo:1,targets:['QR','JAL'],note:'1:1 · Best for QSuites & JAL'},
+    {program:'ANA Mileage Club',airline:'ANA',ratioFrom:1,ratioTo:1,targets:['ANA'],note:'1:1 · ANA miles can also book Emirates'},
+    {program:'Virgin Flying Club',airline:'Virgin Atlantic',ratioFrom:1,ratioTo:1,targets:['VS','ANA'],note:'1:1 · Virgin is sweet-spot for ANA biz'},
+    {program:'Flying Blue',airline:'Air France / KLM',ratioFrom:1,ratioTo:1,targets:[],note:'Good for EU connections'},
+    {program:'Etihad Guest',airline:'Etihad Airways',ratioFrom:1,ratioTo:1,targets:[],note:'1:1'},
+    {program:'Asia Miles',airline:'Cathay Pacific',ratioFrom:1,ratioTo:1,targets:['CX','JAL'],note:'1:1 · also books JAL flights'},
+  ]},
+  'hsbc-premier-cc-india':{pointName:'HSBC India Pts',partners:[
+    {program:'KrisFlyer',airline:'Singapore Airlines',ratioFrom:1,ratioTo:1,targets:['SQ'],note:'1:1 instant via HSBC app'},
+    {program:'Emirates Skywards',airline:'Emirates',ratioFrom:1,ratioTo:1,targets:['EK'],note:'1:1 instant · direct to Skywards'},
+    {program:'British Airways Avios',airline:'BA / Qatar / JAL',ratioFrom:1,ratioTo:1,targets:['QR','JAL'],note:'1:1 · Qatar QSuites sweet spot'},
+    {program:'Qatar Privilege Club',airline:'Qatar Airways',ratioFrom:1,ratioTo:1,targets:['QR'],note:'1:1 direct to QR'},
+    {program:'JAL Mileage Bank',airline:'Japan Airlines',ratioFrom:1,ratioTo:1,targets:['JAL'],note:'1:1 direct to JAL'},
+    {program:'Virgin Flying Club',airline:'Virgin Atlantic',ratioFrom:1,ratioTo:1,targets:['VS','ANA'],note:'1:1 · Virgin books ANA biz at sweet spot'},
+    {program:'Etihad Guest',airline:'Etihad Airways',ratioFrom:1,ratioTo:1,targets:[],note:'1:1'},
+    {program:'Air India Flying Returns',airline:'Air India',ratioFrom:1,ratioTo:1,targets:[],note:'1:1'},
+  ]},
+  'hsbc-premier-cc-uae':{pointName:'HSBC UAE Pts',partners:[
+    {program:'Emirates Skywards',airline:'Emirates',ratioFrom:1,ratioTo:1,targets:['EK'],note:'1:1 · primary use case for this card'},
+    {program:'Etihad Guest',airline:'Etihad Airways',ratioFrom:1,ratioTo:1,targets:[],note:'1:1'},
+    {program:'British Airways Avios',airline:'BA / Qatar / JAL',ratioFrom:1,ratioTo:1,targets:['QR','JAL'],note:'1:1'},
+  ]},
+};
+const AIRLINE_GOALS=[
+  {id:'EK',name:'Emirates',flag:'🇦🇪',program:'Skywards',color:'#c41230',
+    routes:{'India to Europe':{miles:70000,note:'Post May-2026 devaluation (+15%). Dynamic pricing.'},'India to USA':{miles:95000,note:'Estimate; check Emirates Miles Calculator.'},'India to Middle East':{miles:35000,note:'Saver award.'},'India to SE Asia':{miles:45000,note:''},'India to Japan NE Asia':{miles:55000,note:''}}},
+  {id:'SQ',name:'Singapore Airlines',flag:'🇸🇬',program:'KrisFlyer',color:'#003876',
+    routes:{'India to Europe':{miles:45000,note:'Saver rate. Nov-2025 chart (+5% from prior).'},'India to USA':{miles:85000,note:'Saver rate via SFO/LAX.'},'India to SE Asia':{miles:35000,note:''},'India to Japan NE Asia':{miles:43750,note:'Saver rate.'},'India to Middle East':{miles:25000,note:''}}},
+  {id:'QR',name:'Qatar Airways (QSuites)',flag:'🇶🇦',program:'Avios',color:'#5c0632',
+    routes:{'India to Europe':{miles:42500,note:'QSuites via Avios. Best value biz. Book 361 days out.'},'India to USA':{miles:70000,note:'Via Doha.'},'India to Middle East':{miles:22500,note:''},'India to SE Asia':{miles:35000,note:''},'India to Japan NE Asia':{miles:55000,note:''}}},
+  {id:'ANA',name:'ANA',flag:'🇯🇵',program:'ANA Mileage Club',color:'#003580',
+    routes:{'India to Japan NE Asia':{miles:55000,note:''},'India to Europe':{miles:88000,note:'Via Tokyo. Also bookable via Virgin ~60k.'},'India to USA':{miles:88000,note:'Via Japan.'},'India to SE Asia':{miles:45000,note:''}}},
+  {id:'JAL',name:'Japan Airlines',flag:'🇯🇵',program:'JAL Miles / Avios',color:'#c0392b',
+    routes:{'India to Japan NE Asia':{miles:40000,note:'Via JAL miles.'},'India to Europe':{miles:60000,note:'Via Avios (oneworld). JAL direct ~70k.'},'India to USA':{miles:70000,note:''},'India to SE Asia':{miles:35000,note:''}}},
+  {id:'VS',name:'Virgin Atlantic',flag:'🇬🇧',program:'Virgin Flying Club',color:'#e31837',
+    routes:{'India to Europe':{miles:75000,note:'Upper Class.'},'India to USA':{miles:50000,note:'Delta connection sweet spot.'},'India to Japan NE Asia':{miles:60000,note:'Best way to book ANA biz class.'}}},
+];
+const LOYALTY_PROGRAMS=[
+  {key:'amex_mr',label:'Amex MR Points (India)',cardIds:['amex-platinum-india']},
+  {key:'hdfc_diners',label:'HDFC Diners Points',cardIds:['hdfc-diners-black']},
+  {key:'hsbc_india',label:'HSBC India Reward Pts',cardIds:['hsbc-premier-cc-india']},
+  {key:'hsbc_uae',label:'HSBC UAE Reward Pts',cardIds:['hsbc-premier-cc-uae']},
+  {key:'krisflyer',label:'KrisFlyer Miles (SQ)',cardIds:[]},
+  {key:'skywards',label:'Emirates Skywards Miles',cardIds:[]},
+  {key:'avios',label:'British Airways Avios',cardIds:[]},
+  {key:'qatar_pc',label:'Qatar Privilege Club',cardIds:[]},
+  {key:'jal_miles',label:'JAL Mileage Bank',cardIds:[]},
+  {key:'ana_miles',label:'ANA Mileage Club',cardIds:[]},
+  {key:'virgin_pts',label:'Virgin Flying Club',cardIds:[]},
+];
+const SHOP_RECS={
+  'travel-flights':[
+    {portal:'HDFC SmartBuy',url:'https://offers.smartbuy.hdfcbank.com',cardId:'hdfc-diners-black',rate:16.67,note:'5X pts on flights · 1pt=Rs.1',country:'IN'},
+    {portal:'HSBC Travel with Points (Hopper)',url:'https://www.hsbc.co.in',cardId:'hsbc-premier-cc-india',rate:4.5,note:'6X pts on flights · 18k pts/mo cap',country:'IN'},
+    {portal:'Yatra',url:'https://www.yatra.com',cardId:'hsbc-premier-cc-india',fixedBonus:10000,fixedCcy:'INR',note:'Up to Rs.10k off · code YATRAHSBC · till Jun 2026',country:'IN'},
+    {portal:'Amex Rewards Multiplier (MakeMyTrip)',url:'https://www.americanexpress.com/in/benefits/rewards-program.html',cardId:'amex-platinum-india',rate:4.38,note:'5X pts via MakeMyTrip · 25k pts/mo cap',country:'IN'},
+    {portal:'Air India direct (Xcelerator)',url:'https://www.airindia.com/in/en/book/exclusive-deals/amex-offer.html',cardId:'amex-platinum-india',rate:8.75,note:'10X Reward Xcelerator · unlimited pts · direct booking only',country:'IN'},
+    {portal:'Cathay Pacific direct',url:'https://flights.cathaypacific.com/en_IN/offers/amex.html',cardId:'amex-platinum-india',fixedBonus:25000,fixedCcy:'INR',note:'Rs.25k off biz class · till Jul 14, 2026',country:'IN'},
+  ],
+  'travel-hotels':[
+    {portal:'HDFC SmartBuy',url:'https://offers.smartbuy.hdfcbank.com',cardId:'hdfc-diners-black',rate:33.33,note:'10X pts on hotels · 1pt=Rs.1 · best hotel portal in India',country:'IN'},
+    {portal:'HSBC Travel with Points (Hopper)',url:'https://www.hsbc.co.in',cardId:'hsbc-premier-cc-india',rate:9.0,note:'12X pts on hotels · 18k pts/mo cap',country:'IN'},
+    {portal:'Yatra (hotels)',url:'https://www.yatra.com',cardId:'hsbc-premier-cc-india',fixedBonus:7500,fixedCcy:'INR',note:'Up to Rs.7.5k off domestic hotels · till Jun 2026',country:'IN'},
+    {portal:'Amex Rewards Multiplier (MakeMyTrip)',url:'https://www.americanexpress.com/in/benefits/rewards-program.html',cardId:'amex-platinum-india',rate:4.38,note:'5X pts via MakeMyTrip hotels · 25k pts/mo cap',country:'IN'},
+  ],
+  'dining-delivery':[
+    {portal:'Swiggy',url:'https://swiggy.com',cardId:'hdfc-diners-black',rate:8.33,note:'5X reward points',country:'IN'},
+    {portal:'Zomato',url:'https://zomato.com',cardId:'hdfc-diners-black',rate:8.33,note:'5X reward points',country:'IN'},
+    {portal:'Talabat / Noon Food',cardId:'hsbc-premier-cc-uae',rate:4.0,note:'1pt/AED · 4% via Skywards',country:'AE'},
+  ],
+  'pharmacy':[
+    {portal:'PharmEasy via SmartBuy',url:'https://offers.smartbuy.hdfcbank.com',cardId:'hdfc-diners-black',rate:16.67,note:'10X pts · access via SmartBuy portal',country:'IN'},
+    {portal:'Any pharmacy',cardId:'hsbc-premier-cc-india',rate:0.75,note:'3pts/Rs.100 · 0.75% base',country:'IN'},
+  ],
+  'online-shopping':[
+    {portal:'Apple Store',url:'https://www.apple.com/in/shop',cardId:'hsbc-premier-cc-india',rate:18.0,note:'6X pts · 1pt=Re.1 at Apple (18% back!) · active till Jun 2026',country:'IN'},
+    {portal:'Amex Rewards Multiplier',url:'https://www.americanexpress.com/in/benefits/rewards-program.html',cardId:'amex-platinum-india',rate:4.38,note:'5X pts · 200+ brands (Apple, Flipkart, Myntra, Croma) · 25k pts/mo cap',country:'IN'},
+    {portal:'Darveys (Xcelerator)',url:'https://www.americanexpress.com/en-in/benefits/rewards/reward-xcelerator/',cardId:'amex-platinum-india',rate:17.5,note:'20X Reward Xcelerator · luxury fashion · unlimited pts · highest Amex earn rate',country:'IN'},
+    {portal:'Tata CLiQ Luxury (Xcelerator)',url:'https://www.americanexpress.com/en-in/benefits/rewards/reward-xcelerator/',cardId:'amex-platinum-india',rate:8.75,note:'10X Reward Xcelerator · luxury brands · unlimited pts',country:'IN'},
+    {portal:'The Collective (Xcelerator)',url:'https://www.americanexpress.com/en-in/benefits/rewards/reward-xcelerator/',cardId:'amex-platinum-india',rate:8.75,note:'10X Reward Xcelerator · 80+ brands incl. Fred Perry, Hackett, Jack & Jones',country:'IN'},
+    {portal:'Vijay Sales',url:'https://www.vijaysales.com',cardId:'hsbc-premier-cc-india',fixedBonus:7500,fixedCcy:'INR',note:'Up to Rs.7.5k off electronics · till Jun 2026',country:'IN'},
+    {portal:'Amazon / Flipkart',cardId:'hdfc-diners-black',rate:1.67,note:'1X base rate',country:'IN'},
+  ],
+  'groceries':[
+    {portal:'Any supermarket',cardId:'citi-cashback-uae',rate:2.0,note:'2% direct cashback on grocery spends',country:'AE'},
+    {portal:'Any (non-AED spend)',cardId:'citi-cashback-uae',rate:3.0,note:'3% cashback on non-AED transactions',country:'AE'},
+  ],
+  'international':[
+    {portal:'Any merchant (Indian card)',cardId:'hsbc-premier-cc-india',rate:0.75,note:'Lowest forex: only 0.99% · best net for Indian cards',country:'IN'},
+    {portal:'Any merchant (UAE card)',cardId:'citi-cashback-uae',rate:3.0,note:'3% cashback on non-AED · zero extra forex',country:'AE'},
+    {portal:'Any merchant (UAE card)',cardId:'hsbc-premier-cc-uae',rate:4.0,note:'4% via Skywards · zero extra forex',country:'AE'},
+  ],
+};
+
+// ─── AIRLINE MILES VALUATION ─────────────────────────────────────────────
+// CPM = value per mile in INR (or AED) based on business class redemptions
+// Methodology: (average one-way biz cash price) ÷ (saver miles required)
+// India-Europe: SQ Rs.2,10,000/45k mi = Rs.4.67 → conservative Rs.4.0
+// India-Europe: QR Rs.1,80,000/42.5k mi = Rs.4.24 → Rs.3.8 (QSuites)
+// India-Europe: EK Rs.2,00,000/70k mi = Rs.2.86 → Rs.2.8 (post May-26 devaluation)
+// India-Japan: JAL Rs.1,20,000/40k = Rs.3.0; ANA via Virgin 60k = Rs.2.5
+const MILE_CPM={
+  krisflyer: {inr:4.0, aed:0.174, label:'KrisFlyer → SQ Business', airline:'SQ'},
+  skywards:  {inr:2.8, aed:0.122, label:'Emirates Skywards → EK Business', airline:'EK'},
+  avios:     {inr:3.8, aed:0.165, label:'Avios → Qatar QSuites', airline:'QR'},
+  ana_miles: {inr:2.8, aed:0.122, label:'ANA Mileage Club → ANA Business', airline:'ANA'},
+  jal_miles: {inr:3.0, aed:0.130, label:'JAL Mileage Bank → JAL Business', airline:'JAL'},
+  virgin_pts:{inr:3.0, aed:0.130, label:'Virgin Flying Club → ANA Biz (sweet spot)', airline:'VS'},
+};
+// Raw points earning data per card
+// ptsPerHundred.default = card points earned per 100 units of local currency spent
+// categoryMult = multiplier applied on top of base (0 = no points)
+const CARD_EARN_DATA={
+  'amex-platinum-india':{
+    ptsPerHundred:{default:2.5, intl:7.5},  // 1 MR/Rs.40 = 2.5/100; 3 MR/Rs.40 = 7.5/100
+    categoryMult:{
+      'online-shopping':5,'travel-flights':5,'travel-hotels':5, // 5X via Rewards Multiplier portal
+      'fuel':2,          // 5 MR/Rs.100 (2×base 2.5) · 5k pts/mo cap
+      'utilities':0,     // no pts on utilities/insurance
+    },
+    catNotes:{
+      'online-shopping':'5X Rewards Multiplier (25k/mo) · 10X Xcelerator on Tata CLiQ/The Collective/Dyson · 20X on Darveys',
+      'travel-flights':'5X via MakeMyTrip (Rewards Multiplier) · 10X Air India direct (Xcelerator)',
+      'travel-hotels':'5X via MakeMyTrip on Rewards Multiplier · 25k pts/mo cap',
+      'pharmacy':'10X Kama Ayurveda via Xcelerator',
+      'fuel':'5 MR pts per Rs.100 flat (5k pts/mo cap) · HPCL surcharge waived',
+    },
+    catCaps:{
+      'online-shopping':'25,000 bonus pts/mo cap',
+      'travel-flights':'25,000 bonus pts/mo cap',
+      'travel-hotels':'25,000 bonus pts/mo cap',
+      'fuel':'5,000 pts/mo cap',
+    },
+    transfers:[
+      {program:'avios',    ratio:1.0, note:'1:1 to Avios → QR QSuites or JAL via oneworld'},
+      {program:'krisflyer',ratio:0.5, note:'2 MR = 1 KrisFlyer mile (2:1 ratio)'},
+    ]},
+  'hdfc-diners-black':{
+    ptsPerHundred:{default:3.333},           // 5 pts/Rs.150 = 3.333/100
+    categoryMult:{
+      'travel-flights':5,'travel-hotels':10,  // SmartBuy: 5X flights, 10X hotels
+      'dining-delivery':5,                    // Swiggy/Zomato 5X
+      'pharmacy':10,                          // PharmEasy via SmartBuy 10X
+      'dining-restaurant':2,                  // 2X weekend dining
+      'fuel':0,
+    },
+    catNotes:{'travel-flights':'5X via HDFC SmartBuy · 75k pts/mo cap','travel-hotels':'10X via HDFC SmartBuy · 75k pts/mo cap','dining-delivery':'5X on Swiggy & Zomato (direct)','pharmacy':'10X via PharmEasy/SmartBuy'},
+    catCaps:{'travel-flights':'75,000 pts/mo SmartBuy cap','travel-hotels':'75,000 pts/mo SmartBuy cap'},
+    transfers:[
+      {program:'krisflyer', ratio:1.0, note:'1:1 → SQ biz · best rate for SQ'},
+      {program:'avios',     ratio:1.0, note:'1:1 → Qatar QSuites (oneworld Avios)'},
+      {program:'virgin_pts',ratio:1.0, note:'1:1 → Virgin · sweet spot for ANA biz class'},
+      {program:'ana_miles', ratio:1.0, note:'1:1 → ANA · can also book EK via ANA miles'},
+      {program:'jal_miles', ratio:1.0, note:'1:1 → JAL Mileage Bank'},
+    ]},
+  'hsbc-premier-cc-india':{
+    ptsPerHundred:{default:3.0},             // 3 pts/Rs.100
+    categoryMult:{
+      'travel-flights':6,'travel-hotels':12,  // HSBC Hopper: 6X flights, 12X hotels (18k pts/mo cap)
+      // 6X only for Apple Store via merchant entry (rate 18%), NOT category-wide
+      'fuel':0,
+    },
+    catNotes:{'travel-flights':'6X via HSBC Travel with Points (Hopper) · 18k pts/mo cap','travel-hotels':'12X via HSBC Travel with Points (Hopper) · 18k pts/mo cap','online-shopping':'Apple Store only: 6X pts · 1pt=Re.1 at Apple (18%) · base rate 0.75% elsewhere · till Jun 2026'},
+    catCaps:{'travel-flights':'18,000 pts/mo cap','travel-hotels':'18,000 pts/mo cap'},
+    transfers:[
+      {program:'krisflyer', ratio:1.0, note:'1:1 → SQ biz · instant via HSBC app'},
+      {program:'skywards',  ratio:1.0, note:'1:1 → Emirates Skywards'},
+      {program:'avios',     ratio:1.0, note:'1:1 → Avios → Qatar QSuites or JAL'},
+      {program:'jal_miles', ratio:1.0, note:'1:1 → JAL Mileage Bank direct'},
+      {program:'virgin_pts',ratio:1.0, note:'1:1 → Virgin · books ANA biz'},
+    ]},
+  'hsbc-premier-cc-uae':{
+    ptsPerHundred:{default:100},             // 1 pt/AED 1 = 100 pts/AED 100
+    categoryMult:{},
+    transfers:[
+      {program:'skywards',ratio:1.0, note:'1:1 direct to Emirates Skywards'},
+      {program:'avios',   ratio:1.0, note:'1:1 to Avios → QR QSuites'},
+    ]},
+};
+
+function computeAirlineRate(card, catId, isIntl, targetAirline){
+  const data=CARD_EARN_DATA[card.id];
+  if(!data) return null;
+  const ccy=card.country==='IN'?'inr':'aed';
+  // Base pts per 100 units of currency
+  const basePts=(isIntl&&data.ptsPerHundred.intl)?data.ptsPerHundred.intl:data.ptsPerHundred.default;
+  // Category multiplier
+  const mult=data.categoryMult.hasOwnProperty(catId)?data.categoryMult[catId]:1;
+  if(mult===0) return {rate:0,netRate:0,forexDeducted:0,pathway:'No points on this category',miles:0,back:0,ptsEarned:0};
+  const ptsEarned=basePts*mult;
+  const catNote=(data.catNotes&&data.catNotes[catId])||'';
+  const catCap=(data.catCaps&&data.catCaps[catId])||'';
+  // Find best transfer partner
+  let best=null;
+  for(const t of data.transfers){
+    const cpm=MILE_CPM[t.program];
+    if(!cpm) continue;
+    if(targetAirline!=='best'&&cpm.airline!==targetAirline) continue;
+    const miles=ptsEarned*t.ratio;
+    const val=miles*cpm[ccy];  // value per 100 units = rate %
+    if(!best||val>best.val){
+      best={program:t.program,label:cpm.label,ratio:t.ratio,miles,val,cpm:cpm[ccy],note:t.note,airline:cpm.airline};
+    }
+  }
+  if(!best) return null;
+  const grossRate=best.val;
+  const forexTaxMult=card.country==='IN'?1.18:1.05;
+  const forexDeducted=isIntl&&card.forexFee>0?card.forexFee*forexTaxMult:0;
+  const netRate=Math.max(0,grossRate-forexDeducted);
+  const sym=card.country==='IN'?'Rs.':'AED ';
+  return {
+    rate:grossRate, netRate, forexDeducted, ptsEarned, mult,
+    miles:best.miles, program:best.program, programLabel:best.label,
+    airline:best.airline, cpm:best.cpm, transferNote:best.note,
+    catNote, catCap,
+    pathway:ptsEarned.toFixed(2)+' pts/'+sym+'100 → '+best.label+' ('+best.miles.toFixed(1)+' mi) @ '+sym+best.cpm+'/mi',
+  };
+}
+
+function setValMode(mode,el){
+  window._valMode=mode;
+  document.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const af=document.getElementById('airline-filter-row');
+  if(af) af.style.display=mode==='miles'?'block':'none';
+  document.getElementById('c-results').innerHTML='<div class="res-empty">Enter an amount and category above.</div>';
+}
+// ── STATE ──────────────────────────────────────────────────────────
+let S={cards:[],offers:[],balances:{},seenOfferIds:[],activeCcy:'IN',cardFilter:'all'};
+function loadState(){
+  try{
+    const c=localStorage.getItem('co_cards');S.cards=c?JSON.parse(c):JSON.parse(JSON.stringify(DEFAULT_CARDS));
+    const o=localStorage.getItem('co_offers');S.offers=o?JSON.parse(o):JSON.parse(JSON.stringify(DEFAULT_OFFERS));
+    const b=localStorage.getItem('co_balances');S.balances=b?JSON.parse(b):{};
+    const s=localStorage.getItem('co_seen');S.seenOfferIds=s?JSON.parse(s):[];
+  }catch(e){S.cards=JSON.parse(JSON.stringify(DEFAULT_CARDS));S.offers=JSON.parse(JSON.stringify(DEFAULT_OFFERS));S.balances={};S.seenOfferIds=[];}
+}
+function saveSt(){localStorage.setItem('co_cards',JSON.stringify(S.cards));localStorage.setItem('co_offers',JSON.stringify(S.offers));localStorage.setItem('co_balances',JSON.stringify(S.balances));localStorage.setItem('co_seen',JSON.stringify(S.seenOfferIds));}
+// ── TABS ──────────────────────────────────────────────────────────
+function setTab(id){
+  document.querySelectorAll('.tab-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.getElementById('tab-btn-'+id).classList.add('active');
+  if(id==='offers')renderOffers();
+  if(id==='miles'){renderBalancesGrid();renderMilesGoal();}
+  if(id==='cards')renderCards();
+  if(id==='shop')runShop();
+}
+function setCcy(c){
+  S.activeCcy=c;
+  document.querySelectorAll('.ccy-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.ccy-btn')[c==='IN'?0:1].classList.add('active');
+  const sym=c==='IN'?'₹':'AED ';
+  document.getElementById('amt-lbl').textContent='Amount ('+(c==='IN'?'Rs.':'AED')+')';
+  document.getElementById('ccy-sym').textContent=sym;
+  // Adjust input padding to fit prefix width (AED wider than ₹)
+  const _pad=c==='IN'?'26px':'46px';
+  document.querySelectorAll('.inp.pre').forEach(el=>el.style.paddingLeft=_pad);
+  document.getElementById('sh-amt-lbl').textContent='Budget ('+(c==='IN'?'Rs.':'AED')+', optional)';
+  document.getElementById('sh-sym').textContent=sym;
+  document.getElementById('c-results').innerHTML='<div class="res-empty">Enter an amount and category above.</div>';
+  buildMerchantList();
+}
+// ── INIT ──────────────────────────────────────────────────────────
+function init(){
+  loadState();
+  buildCatSelect('c-cat');
+  buildMerchantList();
+  renderOffersCount();
+  checkNewOffers();
+  document.getElementById('c-amt').addEventListener('keydown',e=>{if(e.key==='Enter')runCalc();});
+  document.querySelectorAll('.inp.pre').forEach(el=>el.style.paddingLeft='26px'); // ₹ default
+  updateRefreshBar();
+  setTimeout(()=>liveRefresh(false),1500); // auto-refresh after short delay
+}
+function buildCatSelect(id){document.getElementById(id).innerHTML=CATEGORIES.map(c=>'<option value="'+c.id+'">'+c.icon+' '+c.label+'</option>').join('');}
+function buildMerchantList(){
+  const ms=new Set();
+  S.cards.filter(c=>c.country===S.activeCcy).forEach(card=>(card.merchants||[]).forEach(m=>ms.add(m.name)));
+  document.getElementById('merchant-list').innerHTML=[...ms].map(m=>'<option value="'+m+'">').join('');
+}
+// ── CALCULATOR ────────────────────────────────────────────────────
+function runCalc(){
+  const amt=parseFloat(document.getElementById('c-amt').value);
+  if(!amt||amt<=0){toast('Enter a valid amount');return;}
+  const cat=document.getElementById('c-cat').value;
+  const merchantInput=document.getElementById('c-merchant').value.trim().toLowerCase();
+  const isIntl=document.getElementById('c-intl').checked;
+  const valMode=window._valMode||'miles';
+  const targetEl=document.getElementById('airline-target');
+  const targetAirline=targetEl?targetEl.value:'best';
+  const sym=S.activeCcy==='IN'?'₹':'AED ';
+  window._cAmt=amt;window._cCat=cat;window._cIntl=isIntl;window._cSym=sym;window._cValMode=valMode;window._cTarget=targetAirline;
+  // Show ALL cards — cross-country cards get forex deducted automatically
+  const relevant=S.cards;
+  const activeOffers=S.offers.filter(o=>!isExpired(o.expiry));
+  const ranked=relevant.map(card=>{
+    let rate,netRate,back,forexDeducted=0,note='',pathway='',milesData=null;
+    if(valMode==='miles'){
+      const isCrossCountry=(card.country!==S.activeCcy);
+      const ar=computeAirlineRate(card,cat,isIntl||isCrossCountry,targetAirline);
+      if(ar&&ar.ptsEarned>0){
+        rate=ar.rate;netRate=ar.netRate;forexDeducted=ar.forexDeducted;pathway=ar.pathway;milesData=ar;
+        note=ar.catNote+(ar.catCap?' ('+ar.catCap+')':'');
+      } else if(ar&&ar.ptsEarned===0){
+        rate=0;netRate=0;forexDeducted=0;note=ar.pathway;pathway=ar.pathway;
+      } else {
+        // Card has no airline transfer partners — show cash rate as fallback
+        rate=card.cashbackRates[cat]||0;
+        if((isIntl||isCrossCountry)&&card.forexFee>0){const tm=card.country==='IN'?1.18:1.05;forexDeducted=card.forexFee*tm;}
+        netRate=Math.max(0,rate-forexDeducted);
+        note='No airline transfer available · showing direct cashback';
+        pathway='Direct cashback only (no miles transfer)';
+      }
+    } else {
+      // Cash/statement mode
+      rate=card.cashbackRates[cat]||0;
+      if(merchantInput){
+        const m=(card.merchants||[]).find(m=>m.name.toLowerCase().includes(merchantInput)||merchantInput.includes(m.name.toLowerCase().split(' ')[0]));
+        if(m&&m.cats&&m.cats.includes(cat)&&m.rate!==undefined){rate=m.rate;note=m.note||'';}
+      }
+      if(!note) note=(card.notes&&card.notes[cat])?card.notes[cat]:'';
+      // Cross-country: India card in AE mode → +18% GST; UAE card in IN mode → +5% VAT
+      const isCrossCountry=(card.country!==S.activeCcy);
+      const needsForex=isIntl||isCrossCountry;
+      if(needsForex&&card.forexFee>0){const taxMult=card.country==='IN'?1.18:1.05;forexDeducted=card.forexFee*taxMult;}
+      // Amex: 3X on ALL international/cross-border spend (2.625% cash) overrides category rate
+      if(needsForex&&card.intlCashRate&&card.intlCashRate>rate) rate=card.intlCashRate;
+      netRate=Math.max(0,rate-forexDeducted);
+    }
+    back=amt*netRate/100;
+    const cardOffers=activeOffers.filter(o=>o.cardId===card.id&&(o.category===cat||o.category==='general'));
+    return {...card,rate,netRate,back,note,forexDeducted,pathway,milesData,cardOffers};
+  }).sort((a,b)=>{
+    const aT=a.back+(a.cardOffers.reduce((s,o)=>s+(o.bonusType==='fixed-inr'||o.bonusType==='fixed-aed'?o.bonusValue:o.bonusType==='extra-pct'?amt*o.bonusValue/100:0),0));
+    const bT=b.back+(b.cardOffers.reduce((s,o)=>s+(o.bonusType==='fixed-inr'||o.bonusType==='fixed-aed'?o.bonusValue:o.bonusType==='extra-pct'?amt*o.bonusValue/100:0),0));
+    if(aT===0&&bT===0) return (a.country===S.activeCcy?0:1)-(b.country===S.activeCcy?0:1);
+    if(aT===0) return 1; if(bT===0) return -1;
+    return bT-aT;
+  });
+  const fmt=n=>n>=1000?Math.round(n).toLocaleString():n>=100?n.toFixed(0):n.toFixed(2);
+  window._cRanked=ranked;
+  const isMilesMode=valMode==='miles';
+  const _topVal=ranked.length?(ranked[0].back+(ranked[0].cardOffers.reduce((s,o)=>s+(o.bonusType==='fixed-inr'||o.bonusType==='fixed-aed'?o.bonusValue:0),0))):0;
+  document.getElementById('c-results').innerHTML=ranked.map((c,i)=>{
+    const rc=i===0?'r1':i===1?'r2':i===2?'r3':'rx';
+    const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+    const offerTags=c.cardOffers.map(o=>'<span class="res-offer-tag">🎁 '+o.title.split(' ').slice(0,5).join(' ')+'...</span>').join('');
+    const hasValue=c.netRate>0||c.back>0;
+    const rateLabel=isMilesMode&&c.milesData?'miles value':'% back';
+    const isCross=(c.country!==S.activeCcy);
+    const crossBadge=isCross?'<span class="badge-cross">🌏 Cross-border</span>':'';
+    const _thisVal=c.back+(c.cardOffers.reduce((s,o)=>s+(o.bonusType==='fixed-inr'||o.bonusType==='fixed-aed'?o.bonusValue:0),0));
+    const _barPct=_topVal>0?Math.min(100,Math.round(_thisVal/_topVal*100)):0;
+    const _rankSfx=i===0?'':(' · '+_barPct+'% of best');
+    return '<div class="res-item '+rc+(isCross?' cross-border':'')+(!hasValue&&!c.cardOffers.length?' zero':'')+'" onclick="showBreakdown(\''+c.id+'\')">' 
+      +'<div class="rnk">'+medal+'</div>'
+      +'<div class="dot" style="background:'+c.color+'"></div>'
+      +'<div class="res-main">'
+        +'<div class="res-name">'+c.name+'</div>'
+        +'<div class="res-bank">'+c.bank+' · '+c.type+(isCross?' · '+c.currency:'')+'</div>'
+        +(isMilesMode&&c.pathway?'<div class="res-note miles-path">✈️ '+c.pathway+'</div>':c.note?'<div class="res-note">ℹ '+c.note+'</div>':'')
+        +crossBadge+offerTags
+        +(hasValue?'<div class="res-bar-wrap"><div class="res-bar" style="width:'+_barPct+'%"></div></div>':'')
+      +'</div>'
+      +'<div class="res-right">'
+        +(hasValue
+          ?'<div class="res-back">'+sym+fmt(c.back)+'</div>'
+            +'<div class="res-pct">'+c.netRate.toFixed(2)+'% '+rateLabel+_rankSfx+'</div>'
+            +(c.forexDeducted>0?'<div class="res-forex">−'+c.forexDeducted.toFixed(2)+'% (incl. '+(c.country==="IN"?"GST":"VAT")+')</div>':'')
+          :'<div style="font-size:.82rem;color:var(--text3)">No '+(isMilesMode?'transfer':'reward')+'</div>')
+        +(c.cardOffers.length?'<div class="res-net">+ offers!</div>':'')
+      +'</div></div>';
+  }).join('')
+  +(isMilesMode?'<div style="font-size:.68rem;color:var(--text3);margin-top:10px;padding:8px;background:var(--surface2);border-radius:6px">✈️ <strong>Airline Miles Mode</strong> — values are estimated miles worth when redeeming for business class. CPM: KrisFlyer Rs.4.0 · Avios (QSuites) Rs.3.8 · Skywards Rs.2.8 · ANA Rs.2.8 · JAL Rs.3.0 · Virgin Rs.3.0 per mile. Click any card for full calculation.</div>':'');
+}
+
+// ── OFFERS ────────────────────────────────────────────────────────
+function isExpired(e){if(!e)return false;return new Date(e)<new Date(new Date().toDateString());}
+function daysLeft(e){if(!e)return null;return Math.ceil((new Date(e)-new Date())/86400000);}
+function renderOffersCount(){
+  const unseen=S.offers.filter(o=>!S.seenOfferIds.includes(o.id)&&!isExpired(o.expiry)).length;
+  const badge=document.getElementById('offers-badge');
+  if(unseen>0){badge.textContent=unseen;badge.classList.remove('hidden');}else badge.classList.add('hidden');
+}
+function renderOffers(){
+  const grid=document.getElementById('offers-grid');
+  const all=[...S.offers.filter(o=>!isExpired(o.expiry)),...S.offers.filter(o=>isExpired(o.expiry))];
+  if(!all.length){grid.innerHTML='<p style="color:var(--text3)">No offers. Click "+ Add Offer" to add one.</p>';return;}
+  grid.innerHTML=all.map(o=>{
+    const card=S.cards.find(c=>c.id===o.cardId)||{name:'Unknown',bank:'',color:'#555'};
+    const isNew=!S.seenOfferIds.includes(o.id);
+    const dl=daysLeft(o.expiry);
+    const exp=isExpired(o.expiry);
+    const valLabel=o.bonusType==='fixed-inr'?'Rs.'+((o.bonusValue||0).toLocaleString())+' off':o.bonusType==='fixed-aed'?'AED '+((o.bonusValue||0).toLocaleString())+' off':o.bonusType==='extra-pct'?'+'+o.bonusValue+'% back':'Bonus points';
+    const catObj=CATEGORIES.find(c=>c.id===o.category);
+    return '<div class="offer-card'+(isNew&&!exp?' new-offer':'')+'"><div class="offer-hdr" style="background:'+card.color+'"><span style="font-size:.8rem;font-weight:600">'+card.name+' · '+card.bank+'</span>'+(isNew&&!exp?'<span class="badge-new">NEW</span>':'')+(exp?'<span class="badge-new" style="background:rgba(0,0,0,.3)">EXPIRED</span>':'')+'</div><div class="offer-body"><div class="offer-title">'+o.title+'</div><div class="offer-desc">'+o.description+'</div><div class="offer-meta">'+(exp?'<span class="tag" style="background:#fee2e2;color:#991b1b">Expired</span>':'<span class="tag tag-val">'+valLabel+'</span>')+(o.expiry&&!exp?'<span class="tag tag-exp'+(dl<=7?' urgent':'')+'">Exp '+o.expiry+(dl!==null?' ('+dl+'d)':'')+'</span>':'')+(catObj?'<span class="tag tag-cat">'+catObj.icon+' '+catObj.label.split(' ')[0]+'</span>':'')+'</div><div class="offer-actions">'+(o.link?'<a href="'+o.link+'" target="_blank" class="btn btn-ghost btn-sm" style="font-size:.72rem;padding:5px 10px;text-decoration:none">Link</a>':'')+'<button class="btn btn-ghost btn-sm" onclick="openEditOffer(\''+o.id+'\')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteOffer(\''+o.id+'\')">Del</button></div></div></div>';
+  }).join('');
+  S.seenOfferIds=[...new Set([...S.seenOfferIds,...S.offers.map(o=>o.id)])];
+  saveSt();renderOffersCount();
+}
+function checkNewOffers(){
+  const newOff=S.offers.filter(o=>!S.seenOfferIds.includes(o.id)&&!isExpired(o.expiry));
+  if(!newOff.length)return;
+  document.getElementById('notif-title').textContent=newOff.length+' New Offer'+(newOff.length>1?'s':'')+' Available';
+  document.getElementById('notif-body').innerHTML=newOff.map(o=>{
+    const card=S.cards.find(c=>c.id===o.cardId)||{name:'Unknown',bank:''};
+    return '<div class="notif-item"><div class="notif-item-title">🎁 '+o.title+'</div><div class="notif-item-card">'+card.name+' · '+card.bank+(o.expiry?' · Expires '+o.expiry:'')+'</div><div class="notif-item-desc">'+o.description.slice(0,120)+(o.description.length>120?'…':'')+'</div></div>';
+  }).join('');
+  document.getElementById('notif-overlay').classList.remove('hidden');
+}
+function dismissNotif(){document.getElementById('notif-overlay').classList.add('hidden');S.seenOfferIds=[...new Set([...S.seenOfferIds,...S.offers.map(o=>o.id)])];saveSt();renderOffersCount();}
+function goToOffers(){dismissNotif();setTab('offers');}
+// ── MILES GOAL ────────────────────────────────────────────────────
+function renderBalancesGrid(){
+  document.getElementById('balances-grid').innerHTML=LOYALTY_PROGRAMS.map(p=>'<div class="balance-item"><label class="lbl">'+p.label+'</label><input class="inp" type="number" id="bal-'+p.key+'" placeholder="0" min="0" value="'+(S.balances[p.key]||'')+'" style="font-size:.85rem;padding:7px 10px"></div>').join('');
+}
+function saveBalances(){
+  LOYALTY_PROGRAMS.forEach(p=>{const v=parseFloat(document.getElementById('bal-'+p.key).value)||0;if(v)S.balances[p.key]=v;else delete S.balances[p.key];});
+  saveSt();renderMilesGoal();toast('Balances saved ✓');
+}
+function getTransferableMiles(programName){
+  // Sum up transferable miles from card balances to a given program
+  let total=0;
+  Object.entries(TRANSFER_PARTNERS).forEach(([cardId,{partners}])=>{
+    const balKey={'amex-platinum-india':'amex_mr','hdfc-diners-black':'hdfc_diners','hsbc-premier-cc-india':'hsbc_india','hsbc-premier-cc-uae':'hsbc_uae'}[cardId];
+    const bal=S.balances[balKey]||0;
+    if(!bal)return;
+    partners.filter(p=>p.program===programName).forEach(p=>{total+=bal*(p.ratioTo/p.ratioFrom);});
+  });
+  return total;
+}
+function renderMilesGoal(){
+  const route=document.getElementById('miles-route').value;
+  // Airline cards
+  document.getElementById('airlines-grid').innerHTML=AIRLINE_GOALS.map(a=>{
+    const rd=a.routes[route]||Object.values(a.routes)[0];
+    const needed=rd.miles;
+    // Direct program balance
+    const progBalKey=a.id==='EK'?'skywards':a.id==='SQ'?'krisflyer':a.id==='QR'?'avios':a.id==='ANA'?'ana_miles':a.id==='JAL'?'jal_miles':a.id==='VS'?'virgin_pts':'';
+    const direct=S.balances[progBalKey]||0;
+    // Transferable from cards (find all partners that target this airline)
+    let transferable=0;
+    Object.entries(TRANSFER_PARTNERS).forEach(([cardId,{partners}])=>{
+      const bk={'amex-platinum-india':'amex_mr','hdfc-diners-black':'hdfc_diners','hsbc-premier-cc-india':'hsbc_india','hsbc-premier-cc-uae':'hsbc_uae'}[cardId];
+      const bal=S.balances[bk]||0;
+      if(!bal)return;
+      partners.filter(p=>p.targets.includes(a.id)).forEach(p=>{transferable+=bal*(p.ratioTo/p.ratioFrom);});
+    });
+    const have=direct+transferable;
+    const pct=Math.min(100,have/needed*100);
+    const gap=Math.max(0,needed-have);
+    const routeData=a.routes[route];
+    return '<div class="airline-card"><div class="airline-name">'+a.flag+' '+a.name+'</div><div class="airline-prog">'+a.program+'</div>'+(routeData?'<div class="route-row"><span class="route-label">'+route+'</span><span class="route-miles" style="color:'+a.color+'">'+routeData.miles.toLocaleString()+' miles</span></div>'+(routeData.note?'<div style="font-size:.68rem;color:var(--text3);margin-top:3px">ℹ '+routeData.note+'</div>':'')+(have>0?'<div class="route-progress"><div class="route-bar" style="width:'+pct+'%;background:'+a.color+'"></div></div><div class="route-gap">'+(have>=needed?'✅ You have enough!':'You have '+Math.floor(have).toLocaleString()+' · Need '+Math.ceil(gap).toLocaleString()+' more')+'</div>':''):'')+' <div style="font-size:.68rem;color:var(--text3);margin-top:6px">All routes: '+Object.entries(a.routes).map(([r,d])=>(r===route?'<strong>'+r+': '+d.miles.toLocaleString()+'</strong>':r.replace('India to ','')+': '+d.miles.toLocaleString())).join(' · ')+'</div></div>';
+  }).join('');
+  // Transfer pathways
+  document.getElementById('transfer-grid').innerHTML=AIRLINE_GOALS.map(a=>{
+    const paths=[];
+    Object.entries(TRANSFER_PARTNERS).forEach(([cardId,{pointName,partners}])=>{
+      const card=S.cards.find(c=>c.id===cardId);if(!card)return;
+      partners.filter(p=>p.targets.includes(a.id)).forEach(p=>{paths.push({card,pointName,program:p.program,ratio:p.ratioFrom+':'+p.ratioTo,note:p.note});});
+    });
+    if(!paths.length)return '';
+    return '<div class="panel" style="margin-bottom:10px"><div style="font-size:.88rem;font-weight:700;margin-bottom:10px">'+a.flag+' '+a.name+' — Transfer Pathways</div>'+paths.map(p=>'<div class="transfer-row"><div class="transfer-card-name"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+p.card.color+';margin-right:6px;vertical-align:middle"></span>'+p.card.name+' ('+p.card.bank+')</div><div class="transfer-detail">'+p.pointName+' → '+p.program+' · Ratio '+p.ratio+'</div><div class="transfer-target">'+p.note+'</div></div>').join('')+'</div>';
+  }).join('');
+}
+// ── BEST SHOP ─────────────────────────────────────────────────────
+function runShop(){
+  const cat=document.getElementById('sh-cat').value;
+  const amt=parseFloat(document.getElementById('sh-amt').value)||0;
+  const container=document.getElementById('shop-results');
+  if(!cat){container.innerHTML='<div class="res-empty">Select a category above.</div>';return;}
+  const recs=(SHOP_RECS[cat]||[]).filter(r=>!r.country||r.country===S.activeCcy);
+  if(!recs.length){container.innerHTML='<div class="res-empty">No specific portal recommendations for this category in '+(S.activeCcy==='IN'?'India':'UAE')+'. Use the Best Card calculator.</div>';return;}
+  const sorted=recs.slice().sort((a,b)=>{
+    const av=a.fixedBonus?(amt?a.fixedBonus/amt*100:999):(a.rate||0);
+    const bv=b.fixedBonus?(amt?b.fixedBonus/amt*100:999):(b.rate||0);
+    return bv-av;
+  });
+  const sym=S.activeCcy==='IN'?'₹':'AED ';
+  container.innerHTML=sorted.map((r,i)=>{
+    const card=S.cards.find(c=>c.id===r.cardId)||{name:'Unknown',bank:'',color:'#555'};
+    const valStr=r.fixedBonus?sym+r.fixedBonus.toLocaleString()+' off':(r.rate?r.rate+'% back':'');
+    const earnStr=r.fixedBonus&&amt?'('+( r.fixedBonus/amt*100).toFixed(1)+'% effective)':(r.rate&&amt?'= '+sym+(amt*r.rate/100).toFixed(0)+' back':'');
+    return '<div class="shop-item"><div class="shop-rank'+(i===0?' top':'')+'">'+(i===0?'🥇':(i+1))+'</div><div class="shop-dot" style="background:'+card.color+'"></div><div class="shop-main"><div class="shop-portal">'+r.portal+(r.url?' <a href="'+r.url+'" target="_blank" style="font-size:.65rem;color:var(--accent)">↗</a>':'')+'</div><div class="shop-card-name">'+card.name+' · '+card.bank+'</div><div class="shop-note">'+(r.note||r.netNote||'')+' '+earnStr+'</div></div><div class="shop-val">'+(r.fixedBonus?'<div class="shop-fixed">'+valStr+'</div>':'<div class="shop-pct">'+valStr+'</div>')+'</div></div>';
+  }).join('');
+}
+// ── CARDS GRID ────────────────────────────────────────────────────
+function setCardFilter(f,el){
+  S.cardFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  if(el)el.classList.add('active');
+  renderCards();
+}
+function renderCards(){
+  const grid=document.getElementById('cards-grid');
+  const vis=S.cards.filter(c=>S.cardFilter==='all'||c.country===S.cardFilter);
+  if(!vis.length){grid.innerHTML='<p style="color:var(--text3)">No cards match filter.</p>';return;}
+  grid.innerHTML=vis.map(c=>{
+    const top=CATEGORIES.map(cat=>({cat,rate:c.cashbackRates[cat.id]||0})).sort((a,b)=>b.rate-a.rate).slice(0,4);
+    const flag=c.country==='IN'?'🇮🇳':'🇦🇪';
+    return '<div class="card-tile"><div class="card-tile-hdr" style="background:'+c.color+'"><span class="ct">'+c.type+'</span><div class="cn">'+c.name+'</div><div class="cb">'+flag+' '+c.bank+' · '+(c.forexFee||0)+'% forex</div></div><div class="card-tile-body"><div class="rates-mini">'+top.map(({cat,rate})=>'<div class="rate-chip"><div class="rc-l">'+cat.icon+' '+cat.label.split(' ')[0]+'</div><div class="rc-v '+(rate>=5?'hi':rate===0?'lo':'')+'">'+( rate>0?rate.toFixed(2)+'%':'—')+'</div></div>').join('')+'</div><div class="card-note-txt">'+(c.rateNotes||'No notes.')+'</div><div class="card-actions"><button class="btn btn-ghost btn-sm" style="flex:1" onclick="openEditCard(\''+c.id+'\')">✏️ Edit Rates</button><button class="btn btn-danger btn-sm" onclick="deleteCard(\''+c.id+'\')">🗑</button></div><div class="lu">Last verified: '+(c.lastUpdated||'unknown')+'</div></div></div>';
+  }).join('');
+}
+// ── CARD MODAL ────────────────────────────────────────────────────
+let editingCardId=null;
+function openAddCard(){editingCardId=null;document.getElementById('card-modal-title').textContent='Add New Card';['m-name','m-bank','m-notes'].forEach(id=>document.getElementById(id).value='');document.getElementById('m-country').value='IN';document.getElementById('m-type').value='credit';document.getElementById('m-color').value='#1a3a5c';document.getElementById('m-forex').value='2';buildModalRates({cashbackRates:{},notes:{}});document.getElementById('card-modal-overlay').classList.remove('hidden');}
+function openEditCard(id){editingCardId=id;const c=S.cards.find(x=>x.id===id);if(!c)return;document.getElementById('card-modal-title').textContent='Edit — '+c.name;document.getElementById('m-name').value=c.name;document.getElementById('m-bank').value=c.bank;document.getElementById('m-country').value=c.country;document.getElementById('m-type').value=c.type;document.getElementById('m-color').value=c.color;document.getElementById('m-forex').value=c.forexFee||0;document.getElementById('m-notes').value=c.rateNotes||'';buildModalRates(c);document.getElementById('card-modal-overlay').classList.remove('hidden');}
+function buildModalRates(c){document.getElementById('modal-rates').innerHTML=CATEGORIES.map(cat=>'<div class="rate-row"><div class="rr-icon">'+cat.icon+'</div><div class="rr-label">'+cat.label+'</div><input class="rr-inp" type="number" min="0" max="100" step="0.01" id="rr-'+cat.id+'" value="'+((c.cashbackRates[cat.id]||0).toFixed(2))+'"><div class="rr-pct">%</div><input class="rr-note" type="text" id="rn-'+cat.id+'" placeholder="note" value="'+((c.notes&&c.notes[cat.id])||'')+'"></div>').join('');}
+function closeCardModal(){document.getElementById('card-modal-overlay').classList.add('hidden');editingCardId=null;}
+function handleCardOverlay(e){if(e.target===document.getElementById('card-modal-overlay'))closeCardModal();}
+function saveCard(){
+  const name=document.getElementById('m-name').value.trim();const bank=document.getElementById('m-bank').value.trim();
+  if(!name||!bank){toast('Name and bank are required');return;}
+  const country=document.getElementById('m-country').value;
+  const cashbackRates={};const notes={};
+  CATEGORIES.forEach(cat=>{cashbackRates[cat.id]=parseFloat(document.getElementById('rr-'+cat.id).value)||0;const n=document.getElementById('rn-'+cat.id).value.trim();if(n)notes[cat.id]=n;});
+  const upd={name,bank,country,type:document.getElementById('m-type').value,color:document.getElementById('m-color').value,currency:country==='IN'?'INR':'AED',cashbackRates,notes,forexFee:parseFloat(document.getElementById('m-forex').value)||0,rateNotes:document.getElementById('m-notes').value.trim(),merchants:[],lastUpdated:new Date().toLocaleDateString('en-GB',{month:'short',year:'numeric'})};
+  if(editingCardId){const idx=S.cards.findIndex(c=>c.id===editingCardId);if(idx>=0)S.cards[idx]={...S.cards[idx],...upd};}else{S.cards.push({id:'custom-'+Date.now(),...upd});}
+  saveSt();closeCardModal();renderCards();buildMerchantList();toast(editingCardId?'Card updated ✓':'Card added ✓');
+}
+function deleteCard(id){const c=S.cards.find(x=>x.id===id);if(!c||!confirm('Remove "'+c.name+'" ('+c.bank+')?'))return;S.cards=S.cards.filter(x=>x.id!==id);saveSt();renderCards();toast('Card removed');}
+// ── OFFER MODAL ───────────────────────────────────────────────────
+let editingOfferId=null;
+function openAddOffer(){editingOfferId=null;document.getElementById('offer-modal-title').textContent='Add New Offer';['om-title','om-desc','om-link'].forEach(id=>document.getElementById(id).value='');document.getElementById('om-bval').value='';document.getElementById('om-btype').value='fixed-inr';document.getElementById('om-expiry').value='';buildOfferSelects(null,null);document.getElementById('offer-modal-overlay').classList.remove('hidden');}
+function openEditOffer(id){editingOfferId=id;const o=S.offers.find(x=>x.id===id);if(!o)return;document.getElementById('offer-modal-title').textContent='Edit Offer';document.getElementById('om-title').value=o.title||'';document.getElementById('om-desc').value=o.description||'';document.getElementById('om-link').value=o.link||'';document.getElementById('om-btype').value=o.bonusType||'fixed-inr';document.getElementById('om-bval').value=o.bonusValue||'';document.getElementById('om-expiry').value=o.expiry||'';buildOfferSelects(o.cardId,o.category);document.getElementById('offer-modal-overlay').classList.remove('hidden');}
+function buildOfferSelects(selCard,selCat){
+  document.getElementById('om-card').innerHTML=S.cards.map(c=>'<option value="'+c.id+'"'+(c.id===selCard?' selected':'')+'>'+c.name+' · '+c.bank+'</option>').join('');
+  document.getElementById('om-cat').innerHTML='<option value="">All categories</option>'+CATEGORIES.map(c=>'<option value="'+c.id+'"'+(c.id===selCat?' selected':'')+'>'+c.icon+' '+c.label+'</option>').join('');
+}
+function closeOfferModal(){document.getElementById('offer-modal-overlay').classList.add('hidden');editingOfferId=null;}
+function handleOfferOverlay(e){if(e.target===document.getElementById('offer-modal-overlay'))closeOfferModal();}
+function saveOffer(){
+  const title=document.getElementById('om-title').value.trim();if(!title){toast('Offer title is required');return;}
+  const upd={cardId:document.getElementById('om-card').value,category:document.getElementById('om-cat').value,title,description:document.getElementById('om-desc').value.trim(),bonusType:document.getElementById('om-btype').value,bonusValue:parseFloat(document.getElementById('om-bval').value)||0,expiry:document.getElementById('om-expiry').value,link:document.getElementById('om-link').value.trim(),dateAdded:new Date().toISOString().split('T')[0],verified:false};
+  if(editingOfferId){const idx=S.offers.findIndex(o=>o.id===editingOfferId);if(idx>=0)S.offers[idx]={...S.offers[idx],...upd};}else{S.offers.push({id:'offer-'+Date.now(),...upd});}
+  saveSt();closeOfferModal();renderOffers();renderOffersCount();toast(editingOfferId?'Offer updated ✓':'Offer added ✓');
+}
+function deleteOffer(id){if(!confirm('Remove this offer?'))return;S.offers=S.offers.filter(o=>o.id!==id);saveSt();renderOffers();renderOffersCount();toast('Offer removed');}
+// ── UTILS ─────────────────────────────────────────────────────────
+function showBreakdown(cardId){
+  var r=window._cRanked||[];
+  var c=r.find(function(x){return x.id===cardId;});
+  if(!c)return;
+  var amt=window._cAmt||0,cat=window._cCat||'general',isIntl=window._cIntl||false,sym=window._cSym||'₹';
+  var valMode=window._cValMode||'miles';
+  var catObj=CATEGORIES.find(function(x){return x.id===cat;})||{label:cat,icon:'💳'};
+  var fmt=function(n){return n>=1000?Math.round(n).toLocaleString():(n>=100?n.toFixed(0):n.toFixed(2));};
+  var offerLines=c.cardOffers.map(function(o){
+    var dl=daysLeft(o.expiry);
+    var valStr=o.bonusType==='fixed-inr'||o.bonusType==='fixed-aed'?sym+(o.bonusValue||0).toLocaleString()+' off':o.bonusType==='extra-pct'?'+'+o.bonusValue+'% extra':'Bonus';
+    return '<div class="bk-offer-chip"><div class="bk-offer-chip-ttl">'+o.title+'</div><div class="bk-offer-chip-sub">'+valStr+(dl!==null?' · '+dl+'d left':'')+'</div></div>';
+  }).join('');
+  var totalOfferVal=c.cardOffers.reduce(function(s,o){return s+(o.bonusType==='fixed-inr'||o.bonusType==='fixed-aed'?o.bonusValue:0);},0);
+  var calcRows='';
+  if(valMode==='miles'&&c.milesData){
+    var md=c.milesData;
+    var earnData=CARD_EARN_DATA[c.id];
+    var basePts=isIntl&&earnData&&earnData.ptsPerHundred.intl?earnData.ptsPerHundred.intl:(earnData?earnData.ptsPerHundred.default:0);
+    var ccy=c.country==='IN'?'inr':'aed';
+    calcRows=
+      '<div class="bk-stitle">Miles Calculation (per '+sym+'100 spent)</div>'
+      +'<div class="bk-row"><span class="bk-rl">Base earn rate</span><span class="bk-rv">'+basePts.toFixed(2)+' pts / '+sym+'100</span></div>'
+      +(md.mult&&md.mult>1?'<div class="bk-row"><span class="bk-rl">Category multiplier</span><span class="bk-rv hi">× '+md.mult+' ('+md.catNote+')</span></div>':'')
+      +'<div class="bk-row"><span class="bk-rl">Points earned / '+sym+'100</span><span class="bk-rv">'+md.ptsEarned.toFixed(2)+' pts</span></div>'
+      +'<div class="bk-row"><span class="bk-rl">Transfer partner</span><span class="bk-rv">'+md.programLabel+'</span></div>'
+      +(md.transferNote?'<div class="bk-row"><span class="bk-rl">Transfer note</span><span class="bk-rv" style="font-size:.75rem">'+md.transferNote+'</span></div>':'')
+      +'<div class="bk-row"><span class="bk-rl">Miles per '+sym+'100</span><span class="bk-rv">'+md.miles.toFixed(2)+' miles</span></div>'
+      +'<div class="bk-row"><span class="bk-rl">Mile value used</span><span class="bk-rv">'+sym+md.cpm+' / mile (biz class CPM)</span></div>'
+      +'<div class="bk-row"><span class="bk-rl">Gross value per '+sym+'100</span><span class="bk-rv hi">'+md.rate.toFixed(2)+'%  ('+sym+md.rate.toFixed(2)+')</span></div>'
+      +(c.forexDeducted>0?'<div class="bk-row"><span class="bk-rl">Forex incl. '+(c.country==="IN"?"18% GST":"5% VAT")+'</span><span class="bk-rv neg">− '+c.forexDeducted.toFixed(2)+'%</span></div>':'')
+      +'<div class="bk-row"><span class="bk-rl">Net effective rate</span><span class="bk-rv net">'+c.netRate.toFixed(2)+'%</span></div>'
+      +'<div class="bk-row"><span class="bk-rl">Value back on '+sym+fmt(amt)+'</span><span class="bk-rv hi">'+sym+fmt(c.back)+'</span></div>'
+      +(md.catCap?'<div class="bk-row"><span class="bk-rl">Cap</span><span class="bk-rv" style="color:var(--warn)">⚠️ '+md.catCap+'</span></div>':'')
+      +'<div style="font-size:.68rem;color:var(--text3);margin-top:8px;padding:6px;background:var(--surface2);border-radius:5px">CPM (cost per mile) = estimated value of 1 mile when redeemed for business class. Based on average cash prices ÷ saver miles required for key India routes.</div>';
+  } else {
+    var formulaMap={
+      'amex-platinum-india':{dom:'1 MR pt / Rs.40 · @Rs.0.35/pt (statement)',intl:'3 MR pts / Rs.40 · @Rs.0.35/pt'},
+      'hdfc-diners-black':{dom:'5 pts / Rs.150 · @Re.0.50/pt (statement)'},
+      'hsbc-premier-cc-india':{dom:'3 pts / Rs.100 · @Rs.0.25/pt (statement)'},
+      'axis-burgundy-debit':{dom:'4 EDGE pts / Rs.200 · @Rs.0.20/pt',intl:'6 EDGE pts / Rs.200 · @Rs.0.20/pt'},
+      'citi-cashback-uae':{dom:'Direct cashback — no points conversion'},
+      'hsbc-premier-cc-uae':{dom:'1 pt / AED 1 · @AED 0.04/pt via Skywards'},
+    };
+    var fm=formulaMap[c.id]||{};
+    var formula=(isIntl&&fm.intl)?fm.intl:(fm.dom||'See card edit page');
+    var noteForCat=(c.notes&&c.notes[cat])?c.notes[cat]:'';
+    calcRows=
+      '<div class="bk-stitle">Cash / Statement Calculation</div>'
+      +'<div class="bk-row"><span class="bk-rl">Points formula</span><span class="bk-rv" style="max-width:250px">'+formula+'</span></div>'
+      +(noteForCat?'<div class="bk-row"><span class="bk-rl">Category note</span><span class="bk-rv" style="max-width:250px;font-size:.75rem">'+noteForCat+'</span></div>':'')
+      +'<div class="bk-row"><span class="bk-rl">Gross reward rate</span><span class="bk-rv hi">'+c.rate.toFixed(2)+'%</span></div>'
+      +(c.forexDeducted>0?'<div class="bk-row"><span class="bk-rl">Forex incl. '+(c.country==="IN"?"18% GST":"5% VAT")+'</span><span class="bk-rv neg">− '+c.forexDeducted.toFixed(2)+'%</span></div>':'')
+      +'<div class="bk-row"><span class="bk-rl">Net effective rate</span><span class="bk-rv net">'+c.netRate.toFixed(2)+'%</span></div>'
+      +'<div class="bk-row"><span class="bk-rl">Value back on '+sym+fmt(amt)+'</span><span class="bk-rv hi">'+sym+fmt(c.back)+'</span></div>';
+  }
+  var html='<div class="bk-hdr" style="background:'+c.color+'">'
+    +'<div class="bk-hdr-txt">'+c.name+' · '+c.bank+'</div>'
+    +'<button class="bk-close-btn" onclick="document.getElementById(\'bk-overlay\').classList.add(\'hidden\')">✕</button>'
+    +'</div><div class="bk-body">'
+    +'<div class="bk-stitle">Spending Details</div>'
+    +'<div class="bk-row"><span class="bk-rl">Category</span><span class="bk-rv">'+catObj.icon+' '+catObj.label+'</span></div>'
+    +'<div class="bk-row"><span class="bk-rl">Amount</span><span class="bk-rv">'+sym+fmt(amt)+'</span></div>'
+    +'<div class="bk-row"><span class="bk-rl">International spend</span><span class="bk-rv">'+(isIntl?'Yes ✓':'No')+'</span></div>'
+    +'<div class="bk-row"><span class="bk-rl">Valuation mode</span><span class="bk-rv">'+(valMode==='miles'?'✈️ Airline Miles (Biz Class)':'💰 Cash / Statement Credit')+'</span></div>'
+    +calcRows
+    +(c.cardOffers.length?'<div class="bk-stitle">Active Offers</div>'+offerLines:'')
+    +'<div class="bk-net-box">'
+      +'<div class="bk-net-lbl">Total Value Back</div>'
+      +'<div class="bk-net-big">'+sym+fmt(c.back+totalOfferVal)+'</div>'
+      +'<div class="bk-net-sub">'+c.netRate.toFixed(2)+'% on '+sym+fmt(amt)+(totalOfferVal?' + '+sym+totalOfferVal.toLocaleString()+' offers':'')+'</div>'
+    +'</div>'
+    +'<button class="btn btn-ghost" style="width:100%;margin-top:12px" onclick="document.getElementById(\'bk-overlay\').classList.add(\'hidden\');openEditCard(\''+c.id+'\')">✏️ Edit this card rates</button>'
+    +'</div>';
+  document.getElementById('bk-modal').innerHTML=html;
+  document.getElementById('bk-overlay').classList.remove('hidden');
+}
+
+function closeBk(e){if(!e||e.target===document.getElementById('bk-overlay'))document.getElementById('bk-overlay').classList.add('hidden');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+// ── SETTINGS & LIVE REFRESH ───────────────────────────────────────
+function openSettings(){
+  document.getElementById('set-api-key').value=localStorage.getItem('co_api_key')||'';
+  document.getElementById('set-freq').value=localStorage.getItem('co_rfsh_freq')||'24';
+  document.getElementById('rfsh-log').style.display='none';
+  document.getElementById('set-overlay').classList.remove('hidden');
+}
+function closeSettings(e){
+  if(!e||e.target===document.getElementById('set-overlay'))
+    document.getElementById('set-overlay').classList.add('hidden');
+}
+function toggleKeyViz(){
+  const i=document.getElementById('set-api-key');
+  i.type=i.type==='password'?'text':'password';
+}
+function saveSettings(){
+  const k=document.getElementById('set-api-key').value.trim();
+  if(k) localStorage.setItem('co_api_key',k); else localStorage.removeItem('co_api_key');
+  localStorage.setItem('co_rfsh_freq',document.getElementById('set-freq').value);
+  updateRefreshBar();
+  toast('Settings saved');
+}
+function clearApiKey(){
+  localStorage.removeItem('co_api_key');
+  localStorage.removeItem('co_last_rfsh');
+  localStorage.removeItem('co_last_summary');
+  document.getElementById('set-api-key').value='';
+  updateRefreshBar();
+  toast('API key removed');
+}
+function testRefresh(){
+  const log=document.getElementById('rfsh-log');
+  log.style.display='block';
+  log.textContent='Connecting to Anthropic API with web search...';
+  saveSettings();
+  liveRefresh(true);
+}
+function setRefreshBar(type,msg){
+  const bar=document.getElementById('refresh-bar'),st=document.getElementById('rfsh-status'),ic=document.getElementById('rfsh-icon');
+  bar.classList.remove('hidden','ok','warn','err','loading');
+  bar.classList.add(type);
+  st.textContent=msg;
+  ic.textContent={ok:'\u2705',warn:'\u26a0\ufe0f',err:'\u274c',loading:'\u23f3'}[type]||'\u1f504';
+}
+function updateRefreshBar(){
+  const key=localStorage.getItem('co_api_key');
+  if(!key){document.getElementById('refresh-bar').classList.add('hidden');return;}
+  const last=parseInt(localStorage.getItem('co_last_rfsh')||'0');
+  const summary=localStorage.getItem('co_last_summary')||'';
+  if(!last){setRefreshBar('warn','Live refresh ready \u2014 click \u8635 to fetch latest offers');return;}
+  const ago=Math.floor((Date.now()-last)/60000);
+  const freq=parseInt(localStorage.getItem('co_rfsh_freq')||'24');
+  const stale=ago>freq*60;
+  const agoStr=ago<2?'just now':ago<60?ago+'m ago':ago<1440?Math.floor(ago/60)+'h ago':Math.floor(ago/1440)+'d ago';
+  setRefreshBar(stale?'warn':'ok','Refreshed '+agoStr+(summary?' \u00b7 '+summary.slice(0,100):''));
+}
+async function liveRefresh(force=false){
+  const key=localStorage.getItem('co_api_key');
+  if(!key){updateRefreshBar();return;}
+  const freq=parseInt(localStorage.getItem('co_rfsh_freq')||'24');
+  const last=parseInt(localStorage.getItem('co_last_rfsh')||'0');
+  if(!force&&Date.now()-last<freq*3600*1000){updateRefreshBar();return;}
+  const btn=document.getElementById('rfsh-now-btn');
+  if(btn) btn.disabled=true;
+  setRefreshBar('loading','Fetching latest offers via web search...');
+  const log=document.getElementById('rfsh-log');
+  const cardNames=S.cards.filter(c=>c.country===S.activeCcy).map(c=>c.name+' ('+c.bank+', '+c.country+')').join(', ');
+  const prompt='Today is '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+'. Search the web for the latest credit card offers, promotions, bonus reward point offers, and limited-time deals for these cards in '+S.activeCcy+': '+cardNames+'.\n\nReturn ONLY valid JSON, no other text:\n{\n  \"offers\": [\n    {\n      \"id\": \"live_1\",\n      \"cardId\": \"hdfc-diners-black\",\n      \"title\": \"Offer title\",\n      \"description\": \"Full description with merchant name, discount amount, and conditions\",\n      \"category\": \"travel-flights\",\n      \"bonusType\": \"fixed-inr\",\n      \"bonusValue\": 5000,\n      \"expiry\": \"2026-12-31\"\n    }\n  ],\n  \"summary\": \"1-sentence summary of key findings\"\n}\n\nValid cardId values: amex-platinum-india, hdfc-diners-black, hsbc-premier-cc-india, hsbc-premier-cc-uae, axis-atlas-uae, fab-world-elite, adcb-touchpoints-uae, adib-cashback-uae, enbd-infinite-uae.\nValid category values: travel-flights, travel-hotels, dining-restaurant, dining-delivery, online-shopping, groceries, fuel, pharmacy, entertainment, utilities, international, general.\nValid bonusType values: fixed-inr, fixed-aed, pct, bonus-pts.\nOnly include offers found via web search. Empty array if nothing found.';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-beta':'web-search-2025-03-05','content-type':'application/json'},
+      body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:2048,tools:[{type:'web_search_20250305',name:'web_search',max_uses:8}],messages:[{role:'user',content:prompt}]})
+    });
+    if(!res.ok){
+      const e=await res.text();
+      throw new Error('API '+res.status+': '+e.slice(0,200));
+    }
+    const data=await res.json();
+    let jsonStr='';
+    for(const b of(data.content||[])){if(b.type==='text'){jsonStr=b.text;break;}}
+    if(log) log.textContent='Response received. Parsing...\n'+jsonStr.slice(0,600);
+    const match=jsonStr.match(/\{[\s\S]*\}/);
+    if(!match) throw new Error('No JSON in response. Got: '+jsonStr.slice(0,200));
+    const result=JSON.parse(match[0]);
+    let added=0;
+    if(result.offers&&result.offers.length){
+      const now=Date.now();
+      for(const o of result.offers){
+        o.id='live_'+now+'_'+Math.random().toString(36).slice(2,5);
+        o.live=true;
+        S.offers.unshift(o);
+        added++;
+      }
+      saveSt();
+      renderOffersCount();
+    }
+    const summary=(result.summary||'Refresh complete').slice(0,120);
+    localStorage.setItem('co_last_rfsh',Date.now().toString());
+    localStorage.setItem('co_last_summary',summary);
+    setRefreshBar('ok','Refreshed just now'+(added?' \u00b7 '+added+' new offer'+(added!==1?'s':'')+' added':' \u00b7 no new offers')+' \u00b7 '+summary);
+    if(log){log.textContent='\u2705 Done. '+added+' offer(s) added.\n\nSummary: '+summary+'\n\nRaw JSON:\n'+jsonStr.slice(0,800);log.style.display='block';}
+    if(added>0) toast('\u2728 '+added+' new offer'+(added!==1?'s':'')+' from live refresh');
+    renderOffers();
+  }catch(err){
+    setRefreshBar('err','Refresh failed: '+err.message.slice(0,100));
+    if(log){log.textContent='\u274c Error: '+err.message;log.style.display='block';}
+    console.error('liveRefresh error:',err);
+  }finally{
+    if(btn) btn.disabled=false;
+  }
+}
+// ── START ─────────────────────────────────────────────────────────
+init();
+</script>
+<!-- Settings Modal -->
+<div class="set-overlay hidden" id="set-overlay" onclick="closeSettings(event)">
+  <div class="set-modal" onclick="event.stopPropagation()">
+    <div class="set-title">&#9881;&#65039; Settings &amp; Live Refresh</div>
+    <div class="set-sub">Connect your Anthropic API key to auto-fetch the latest card offers and reward changes every time you open this tool.</div>
+    <div class="set-sec">
+      <div class="set-sec-title">Anthropic API Key</div>
+      <div class="key-wrap">
+        <input class="inp" type="password" id="set-api-key" placeholder="sk-ant-api03-..." autocomplete="off" spellcheck="false">
+        <button class="key-toggle" onclick="toggleKeyViz()" title="Show/hide">&#128065;</button>
+      </div>
+      <div class="set-note">Stored only in your browser &bull; sent only to api.anthropic.com &bull; uses Claude Haiku (~&#8377;1&ndash;2 per refresh)<br>Get a key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a></div>
+    </div>
+    <div class="set-sec">
+      <div class="set-sec-title">Auto-Refresh Frequency</div>
+      <select class="inp" id="set-freq" style="max-width:220px">
+        <option value="12">Every 12 hours</option>
+        <option value="24" selected>Every 24 hours</option>
+        <option value="72">Every 3 days</option>
+        <option value="168">Weekly</option>
+      </select>
+    </div>
+    <div class="set-btns">
+      <button class="btn btn-primary" onclick="saveSettings()">&#128190; Save</button>
+      <button class="btn btn-ghost" onclick="testRefresh()">&#8635; Test &amp; Refresh Now</button>
+      <button class="btn btn-ghost" onclick="clearApiKey()">&#128465; Remove Key</button>
+      <button class="btn btn-ghost" onclick="closeSettings()">Close</button>
+    </div>
+    <div class="rfsh-log" id="rfsh-log"></div>
+  </div>
+</div>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+}
+</script>
+</body>
+</html>
